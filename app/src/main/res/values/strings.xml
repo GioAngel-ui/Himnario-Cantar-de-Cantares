@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Cantar de Cantares</string>
+    <string name="app_subtitle">Himnario El Buen Pastor</string>
+    <string name="search_placeholder">Buscar por número, título, palabra o frase…</string>
+    <string name="tab_favorites">Favoritos</string>
+    <string name="tab_history">Historial</string>
+    <string name="tab_all_hymns">Todos los cantos</string>
+    <string name="clear_search">Limpiar búsqueda</string>
+    <string name="clear_history">Borrar historial</string>
+    <string name="clear_history_confirm_title">¿Borrar historial?</string>
+    <string name="clear_history_confirm_msg">Se eliminarán todos los registros de cantos vistos recientemente.</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete">Borrar</string>
+    <string name="back">Regresar</string>
+    <string name="favorite_add">Agregar a favoritos</string>
+    <string name="favorite_remove">Quitar de favoritos</string>
+    <string name="share_hymn">Compartir canto</string>
+    <string name="share_whatsapp">Compartir por WhatsApp</string>
+    <string name="reading_mode_light">Modo claro</string>
+    <string name="reading_mode_dark">Modo oscuro</string>
+    <string name="font_increase">Aumentar tamaño de letra</string>
+    <string name="font_decrease">Disminuir tamaño de letra</string>
+    <string name="did_you_mean">¿Quisiste decir…?</string>
+    <string name="semantic_suggestions">Sugerencias por significado y tema</string>
+    <string name="info_portada">Portada y Créditos</string>
+    <string name="coro_label">CORO</string>
+    <string name="stanza_prefix">Estrofa</string>
+    <string name="empty_favorites_title">Sin favoritos aún</string>
+    <string name="empty_favorites_desc">Toca la estrella en cualquier canto para guardarlo aquí y acceder rápido durante el culto.</string>
+    <string name="empty_history_title">Historial vacío</string>
+    <string name="empty_history_desc">Los últimos 50 cantos que abras aparecerán automáticamente aquí con fecha y hora.</string>
+    <string name="import_hymns">Sincronizar nuevos cantos (JSON)</string>
+</resources>
