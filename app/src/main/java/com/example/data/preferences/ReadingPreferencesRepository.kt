@@ -33,6 +33,7 @@ class ReadingPreferencesRepository(private val context: Context) {
     private object Keys {
         val FONT_SIZE_SP = floatPreferencesKey("font_size_sp")
         val THEME_MODE = intPreferencesKey("theme_mode")
+        val CATALOG_VERSION = intPreferencesKey("catalog_version")
     }
 
     val preferences: Flow<ReadingPreferences> = context.readingDataStore.data.map { prefs ->
@@ -40,6 +41,16 @@ class ReadingPreferencesRepository(private val context: Context) {
             fontSizeSp = (prefs[Keys.FONT_SIZE_SP] ?: 20f).coerceIn(14f, 38f),
             themeMode = ThemeMode.fromCode(prefs[Keys.THEME_MODE] ?: ThemeMode.SYSTEM.code)
         )
+    }
+
+    val catalogVersion: Flow<Int> = context.readingDataStore.data.map { prefs ->
+        prefs[Keys.CATALOG_VERSION] ?: 0
+    }
+
+    suspend fun setCatalogVersion(version: Int) {
+        context.readingDataStore.edit { prefs ->
+            prefs[Keys.CATALOG_VERSION] = version
+        }
     }
 
     suspend fun setFontSize(sizeSp: Float) {

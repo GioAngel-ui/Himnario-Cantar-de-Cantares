@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -36,6 +37,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -43,6 +45,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.AlertDialog
@@ -74,6 +77,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -105,10 +109,12 @@ fun MainScreen(
     onSelectTab: (MainTab) -> Unit,
     onSelectTag: (String?) -> Unit,
     onOpenCanto: (cantoId: Int, highlightTerms: Set<String>) -> Unit,
+    onOpenEstribillo: (numero: Int) -> Unit,
     onToggleFavorite: (Canto) -> Unit,
     onClearHistory: () -> Unit,
     onApplySuggestion: (String) -> Unit,
     onToggleTheme: (Boolean) -> Unit,
+    onOpenInfoInicial: () -> Unit,
     onOpenPortada: () -> Unit
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -167,9 +173,16 @@ fun MainScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
+                        .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.logo_ebp),
+                        contentDescription = stringResource(R.string.app_name),
+                        modifier = Modifier
+                            .size(44.dp)
+                            .padding(end = 10.dp)
+                    )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.app_name),
@@ -180,12 +193,14 @@ fun MainScreen(
                         )
                         Text(
                             text = if (uiState.totalCantos > 0) {
-                                "${stringResource(R.string.app_subtitle)} · ${uiState.totalCantos} cantos"
+                                "${stringResource(R.string.app_subtitle)} · ${uiState.totalCantos} cantos · ${uiState.estribillos.size} estribillos"
                             } else {
                                 stringResource(R.string.app_subtitle)
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
@@ -203,6 +218,19 @@ fun MainScreen(
                                 stringResource(R.string.reading_mode_dark)
                             },
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    IconButton(
+                        onClick = onOpenInfoInicial,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("info_inicial_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.AccountBalance,
+                            contentDescription = stringResource(R.string.info_inicial_title),
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -272,13 +300,38 @@ fun MainScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Quick-access buttons below search bar: Favoritos, Historial, Todos los cantos
+                // Quick-access buttons below search bar: Favoritos, Historial, Todos, Estribillos + Principios EBP
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    QuickNavPill(
+                        label = stringResource(R.string.tab_all_hymns),
+                        count = uiState.totalCantos,
+                        selected = uiState.searchQuery.isBlank() && uiState.activeTab == MainTab.ALL_HYMNS,
+                        icon = Icons.Outlined.LibraryMusic,
+                        onClick = {
+                            if (uiState.searchQuery.isNotBlank()) onSearchQueryChange("")
+                            onSelectTab(MainTab.ALL_HYMNS)
+                        },
+                        modifier = Modifier.testTag("tab_all_hymns")
+                    )
+
+                    QuickNavPill(
+                        label = stringResource(R.string.tab_estribillos),
+                        count = uiState.estribillos.size,
+                        selected = uiState.searchQuery.isBlank() && uiState.activeTab == MainTab.ESTRIBILLOS,
+                        icon = Icons.Outlined.QueueMusic,
+                        onClick = {
+                            if (uiState.searchQuery.isNotBlank()) onSearchQueryChange("")
+                            onSelectTab(MainTab.ESTRIBILLOS)
+                        },
+                        modifier = Modifier.testTag("tab_estribillos")
+                    )
+
                     QuickNavPill(
                         label = stringResource(R.string.tab_favorites),
                         count = uiState.favoriteCantos.size,
@@ -292,9 +345,7 @@ fun MainScreen(
                             if (uiState.searchQuery.isNotBlank()) onSearchQueryChange("")
                             onSelectTab(MainTab.FAVORITES)
                         },
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("tab_favorites")
+                        modifier = Modifier.testTag("tab_favorites")
                     )
 
                     QuickNavPill(
@@ -306,23 +357,16 @@ fun MainScreen(
                             if (uiState.searchQuery.isNotBlank()) onSearchQueryChange("")
                             onSelectTab(MainTab.HISTORY)
                         },
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("tab_history")
+                        modifier = Modifier.testTag("tab_history")
                     )
 
                     QuickNavPill(
-                        label = "Todos",
-                        count = uiState.totalCantos,
-                        selected = uiState.searchQuery.isBlank() && uiState.activeTab == MainTab.ALL_HYMNS,
-                        icon = Icons.Outlined.LibraryMusic,
-                        onClick = {
-                            if (uiState.searchQuery.isNotBlank()) onSearchQueryChange("")
-                            onSelectTab(MainTab.ALL_HYMNS)
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("tab_all_hymns")
+                        label = stringResource(R.string.info_inicial_short),
+                        count = 0,
+                        selected = false,
+                        icon = Icons.Outlined.AccountBalance,
+                        onClick = onOpenInfoInicial,
+                        modifier = Modifier.testTag("tab_info_inicial")
                     )
                 }
 
@@ -373,6 +417,12 @@ fun MainScreen(
                             history = uiState.historyItems,
                             onOpenCantoId = { cantoId -> onOpenCanto(cantoId, emptySet()) },
                             onRequestClearHistory = { showClearHistoryDialog = true }
+                        )
+
+                        MainTab.ESTRIBILLOS -> EstribillosContent(
+                            estribillos = uiState.estribillos,
+                            colofon = uiState.informacionInicial?.colofon_estribillos.orEmpty(),
+                            onOpenEstribillo = onOpenEstribillo
                         )
                     }
                 }

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Cantar de Cantares"
+rootProject.name = "Himnario EBP"
 
 include(":app")

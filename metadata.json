@@ -1,5 +1,5 @@
 {
-  "name": "Cantar de Cantares",
+  "name": "Himnario EBP",
   "description": "Himnario oficial Cantar de Cantares (Iglesia El Buen Pastor) 100% offline con motor de búsqueda inteligente, modo lectura, favoritos, historial y compartir.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

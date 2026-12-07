@@ -7,10 +7,13 @@ import com.example.data.local.HistorialDao
 import com.example.data.local.HistorialEntity
 import com.example.data.model.Canto
 import com.example.data.model.CantoJson
+import com.example.data.model.Estribillo
 import com.example.data.model.Estrofa
 import com.example.data.model.HimnarioBundleJson
 import com.example.data.model.HistorialItem
+import com.example.data.model.InformacionInicial
 import com.example.data.model.PortadaInfo
+import com.example.data.preferences.ReadingPreferencesRepository
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
@@ -19,6 +22,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
@@ -40,6 +44,12 @@ class HimnarioRepository(
     private val _portada = MutableStateFlow<PortadaInfo?>(null)
     val portada: StateFlow<PortadaInfo?> = _portada.asStateFlow()
 
+    private val _estribillos = MutableStateFlow<List<Estribillo>>(emptyList())
+    val estribillos: StateFlow<List<Estribillo>> = _estribillos.asStateFlow()
+
+    private val _informacionInicial = MutableStateFlow<InformacionInicial?>(null)
+    val informacionInicial: StateFlow<InformacionInicial?> = _informacionInicial.asStateFlow()
+
     val allCantos: Flow<List<Canto>> = cantoDao.observeAllCantos().map { entities ->
         entities.map { it.toDomain() }
     }
@@ -60,14 +70,46 @@ class HimnarioRepository(
         }
     }
 
-    suspend fun ensureInitialized() = withContext(Dispatchers.IO) {
+    suspend fun ensureInitialized(prefsRepo: ReadingPreferencesRepository? = null) = withContext(Dispatchers.IO) {
         val jsonText = context.assets.open("himnario.json").bufferedReader().use { it.readText() }
-        val bundle = bundleAdapter.fromJson(jsonText)
-        if (bundle != null) {
-            _portada.value = bundle.portada
-            if (cantoDao.getCount() == 0) {
-                val entities = bundle.cantos.map { it.toEntity() }
-                cantoDao.insertAll(entities)
+        val bundle = bundleAdapter.fromJson(jsonText) ?: return@withContext
+
+        _portada.value = bundle.portada
+        _estribillos.value = bundle.estribillos
+        _informacionInicial.value = bundle.informacion_inicial
+
+        val existing = cantoDao.getAllSnapshot()
+        val savedVersion = prefsRepo?.catalogVersion?.first() ?: 0
+
+        if (existing.isEmpty()) {
+            cantoDao.insertAll(bundle.cantos.map { it.toEntity() })
+            prefsRepo?.setCatalogVersion(bundle.version)
+        } else if (bundle.version > savedVersion) {
+            val existingByNum = existing.associateBy { it.numero }
+            var nextId = (existing.maxOfOrNull { it.id } ?: 0) + 1
+            val synced = bundle.cantos.map { cj ->
+                val prev = existingByNum[cj.numero]
+                if (prev != null) {
+                    cj.toEntity().copy(
+                        id = prev.id,
+                        favoritos = prev.favoritos,
+                        vecesUsado = prev.vecesUsado
+                    )
+                } else {
+                    cj.toEntity().copy(id = nextId++)
+                }
+            }
+            cantoDao.insertAll(synced)
+            prefsRepo?.setCatalogVersion(bundle.version)
+        } else {
+            val existingNumbers = existing.map { it.numero }.toHashSet()
+            val missing = bundle.cantos.filter { it.numero !in existingNumbers }
+            if (missing.isNotEmpty()) {
+                var nextId = (existing.maxOfOrNull { it.id } ?: 0) + 1
+                val newEntities = missing.map { cj ->
+                    cj.toEntity().copy(id = nextId++)
+                }
+                cantoDao.insertAll(newEntities)
             }
         }
     }
@@ -101,15 +143,23 @@ class HimnarioRepository(
         runCatching {
             val bundle = bundleAdapter.fromJson(rawJson)
                 ?: throw IllegalArgumentException("Formato JSON inválido")
-            val existingMap = cantoDao.getAllSnapshot().associateBy { it.id }
+            val existingMap = cantoDao.getAllSnapshot().associateBy { it.numero }
+            var nextId = (existingMap.values.maxOfOrNull { it.id } ?: 0) + 1
             val merged = bundle.cantos.map { cj ->
-                val prev = existingMap[cj.id]
+                val prev = existingMap[cj.numero]
                 cj.toEntity().copy(
+                    id = prev?.id ?: nextId++,
                     favoritos = prev?.favoritos ?: cj.favoritos,
                     vecesUsado = prev?.vecesUsado ?: cj.veces_usado
                 )
             }
             cantoDao.insertAll(merged)
+            if (bundle.estribillos.isNotEmpty()) {
+                _estribillos.value = bundle.estribillos
+            }
+            if (bundle.informacion_inicial != null) {
+                _informacionInicial.value = bundle.informacion_inicial
+            }
             merged.size
         }
     }

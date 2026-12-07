@@ -7,7 +7,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.HimnarioDatabase
 import com.example.data.model.Canto
+import com.example.data.model.Estribillo
 import com.example.data.model.HistorialItem
+import com.example.data.model.InformacionInicial
 import com.example.data.model.PortadaInfo
 import com.example.data.preferences.ReadingPreferences
 import com.example.data.preferences.ReadingPreferencesRepository
@@ -30,7 +32,8 @@ import kotlinx.coroutines.launch
 enum class MainTab {
     ALL_HYMNS,
     FAVORITES,
-    HISTORY
+    HISTORY,
+    ESTRIBILLOS
 }
 
 data class HomeUiState(
@@ -42,9 +45,11 @@ data class HomeUiState(
     val filteredCantos: List<Canto> = emptyList(),
     val favoriteCantos: List<Canto> = emptyList(),
     val historyItems: List<HistorialItem> = emptyList(),
+    val estribillos: List<Estribillo> = emptyList(),
     val searchQuery: String = "",
     val searchResponse: SearchResponse? = null,
-    val portada: PortadaInfo? = null
+    val portada: PortadaInfo? = null,
+    val informacionInicial: InformacionInicial? = null
 )
 
 class HimnarioViewModel(application: Application) : AndroidViewModel(application) {
@@ -93,6 +98,14 @@ class HimnarioViewModel(application: Application) : AndroidViewModel(application
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    private val bundleMetaFlow = combine(
+        repository.portada,
+        repository.estribillos,
+        repository.informacionInicial
+    ) { portada, estribillos, infoInicial ->
+        Triple(portada, estribillos, infoInicial)
+    }
+
     val homeUiState: StateFlow<HomeUiState> = combine(
         _isLoading,
         allCantosFlow,
@@ -102,7 +115,7 @@ class HimnarioViewModel(application: Application) : AndroidViewModel(application
         _selectedTag,
         _searchQuery,
         searchResponseFlow,
-        repository.portada
+        bundleMetaFlow
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val loading = values[0] as Boolean
@@ -116,7 +129,8 @@ class HimnarioViewModel(application: Application) : AndroidViewModel(application
         val tag = values[5] as String?
         val query = values[6] as String
         val searchResp = values[7] as SearchResponse?
-        val portada = values[8] as PortadaInfo?
+        @Suppress("UNCHECKED_CAST")
+        val meta = values[8] as Triple<PortadaInfo?, List<Estribillo>, InformacionInicial?>
 
         val tags = allCantos
             .flatMap { it.tags }
@@ -142,9 +156,11 @@ class HimnarioViewModel(application: Application) : AndroidViewModel(application
             filteredCantos = filtered,
             favoriteCantos = favorites,
             historyItems = history,
+            estribillos = meta.second,
             searchQuery = query,
             searchResponse = searchResp,
-            portada = portada
+            portada = meta.first,
+            informacionInicial = meta.third
         )
     }.stateIn(
         scope = viewModelScope,
@@ -156,7 +172,7 @@ class HimnarioViewModel(application: Application) : AndroidViewModel(application
 
     init {
         viewModelScope.launch {
-            repository.ensureInitialized()
+            repository.ensureInitialized(prefsRepo)
             _isLoading.value = false
         }
     }
@@ -174,7 +190,6 @@ class HimnarioViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun applySuggestion(suggestion: String) {
-        // If suggestion starts with number like "45 - ...", extract query or set full suggestion
         val numMatch = Regex("^(\\d+(?:\\s*[AB])?)\\s*-").find(suggestion)
         _searchQuery.value = numMatch?.groupValues?.get(1) ?: suggestion
     }
@@ -182,6 +197,12 @@ class HimnarioViewModel(application: Application) : AndroidViewModel(application
     fun getCantoByIdFlow(cantoId: Int): StateFlow<Canto?> {
         return allCantosFlow
             .map { list -> list.firstOrNull { it.id == cantoId } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    }
+
+    fun getEstribilloByNumberFlow(numero: Int): StateFlow<Estribillo?> {
+        return repository.estribillos
+            .map { list -> list.firstOrNull { it.numero == numero } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     }
 
@@ -253,7 +274,19 @@ class HimnarioViewModel(application: Application) : AndroidViewModel(application
                     sb.append("\n\n")
                 }
             }
-            sb.append("\n\n— Himnario Cantar de Cantares (El Buen Pastor)")
+            sb.append("\n\n— Himnario EBP (El Buen Pastor)")
+            return sb.toString()
+        }
+
+        fun formatEstribilloShareText(estribillo: Estribillo): String {
+            val cleanTitle = HymnSearchEngine.formatDisplayTitle(estribillo.titulo)
+            val sb = StringBuilder()
+            sb.append("*Estribillo ").append(estribillo.numero).append(" - ").append(cleanTitle).append("*\n")
+            if (estribillo.subtitulo.isNotBlank()) {
+                sb.append("(").append(estribillo.subtitulo).append(")\n")
+            }
+            sb.append("\n").append(estribillo.letra.trim())
+            sb.append("\n\n— Himnario EBP (El Buen Pastor)")
             return sb.toString()
         }
     }

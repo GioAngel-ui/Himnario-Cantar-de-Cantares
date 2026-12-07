@@ -18,10 +18,45 @@ data class PortadaInfo(
     val epigrafe_referencia: String,
     val historia: String,
     val creditos_autor: String,
+    val creditos_app: String = "",
     val contacto: String,
     val sitio_web: String,
     val agradecimientos: List<String>,
-    val nota_adicional: String
+    val nota_adicional: String = ""
+)
+
+@JsonClass(generateAdapter = true)
+data class Estribillo(
+    val numero: Int,
+    val titulo: String,
+    val subtitulo: String = "",
+    val letra: String
+)
+
+@JsonClass(generateAdapter = true)
+data class ZonaObispado(
+    val numero: Int,
+    val nombre: String
+)
+
+@JsonClass(generateAdapter = true)
+data class SeccionDoctrinal(
+    val titulo: String,
+    val contenido: String
+)
+
+@JsonClass(generateAdapter = true)
+data class InformacionInicial(
+    val titulo_oficial: String,
+    val templo_nombre: String,
+    val templo_cita: String,
+    val proposito_alabanza: String,
+    val alabanza_cita_texto: String,
+    val alabanza_cita_referencia: String,
+    val directorio_titulo: String,
+    val zonas: List<ZonaObispado>,
+    val secciones_doctrinales: List<SeccionDoctrinal>,
+    val colofon_estribillos: String = ""
 )
 
 @JsonClass(generateAdapter = true)
@@ -37,8 +72,11 @@ data class CantoJson(
 
 @JsonClass(generateAdapter = true)
 data class HimnarioBundleJson(
+    val version: Int = 1,
     val portada: PortadaInfo? = null,
-    val cantos: List<CantoJson>
+    val cantos: List<CantoJson>,
+    val estribillos: List<Estribillo> = emptyList(),
+    val informacion_inicial: InformacionInicial? = null
 )
 
 data class Canto(
