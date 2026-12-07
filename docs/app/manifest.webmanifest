@@ -1,0 +1,26 @@
+{
+  "name": "Himnario EBP",
+  "short_name": "Himnario EBP",
+  "description": "Himnario de la Iglesia del Dios Vivo Columna y Apoyo de la Verdad \"El Buen Pastor\": 637 cantos, 26 estribillos, principios y directorio sin internet.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "es-MX",
+  "background_color": "#FAF6ED",
+  "theme_color": "#7B2828",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7B2828" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Himnario EBP" />
+  <meta name="description" content="Himnario EBP: 637 cantos, 26 estribillos, principios y directorio de obispados 100 % sin internet." />
+  <title>Himnario EBP</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top App Bar -->
+    <header id="main-header" class="top-header">
+      <div class="header-inner">
+        <div class="brand-row">
+          <div class="brand-left">
+            <img src="./assets/logo_ebp.png" alt="Escudo Himnario EBP" class="brand-logo" />
+            <div>
+              <h1 class="brand-title">Himnario EBP</h1>
+              <p id="brand-subtitle" class="brand-subtitle">Cargando repertorio…</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button id="btn-install" class="icon-pill hidden" type="button" aria-label="Instalar aplicación">
+              📲 Instalar
+            </button>
+            <button id="btn-theme" class="icon-btn" type="button" aria-label="Cambiar tema claro u oscuro" title="Tema claro / oscuro">
+              🌙
+            </button>
+            <button id="btn-portada" class="icon-btn" type="button" aria-label="Portada y créditos" title="Portada y Créditos">
+              ℹ️
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div id="search-wrap" class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            id="search-input"
+            type="search"
+            inputmode="search"
+            autocomplete="off"
+            placeholder="Número, título o frase (ej: 485, cordero)…"
+            aria-label="Buscar canto por número, título o letra"
+          />
+          <button id="btn-clear-search" class="clear-btn hidden" type="button" aria-label="Limpiar búsqueda">✕</button>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs-bar" aria-label="Secciones del himnario">
+          <button class="tab-pill active" data-tab="todos" type="button">Todos</button>
+          <button class="tab-pill" data-tab="estribillos" type="button">Estribillos (26)</button>
+          <button class="tab-pill" data-tab="favoritos" type="button">Favoritos <span id="fav-badge" class="badge hidden">0</span></button>
+          <button class="tab-pill" data-tab="historial" type="button">Historial</button>
+          <button class="tab-pill" data-tab="principios" type="button">Principios EBP</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Offline status & suggestion bar -->
+    <div id="status-banner" class="status-banner hidden" role="status"></div>
+
+    <!-- Main Scrollable Content -->
+    <main id="main-content" class="main-content">
+      <div id="loading-state" class="empty-state">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Cargando los 637 cantos y 26 estribillos…</p>
+      </div>
+      <div id="content-area" class="content-area"></div>
+    </main>
+
+    <!-- Distraction-free Reader Overlay -->
+    <section id="reader-view" class="reader-view hidden" aria-live="polite">
+      <header id="reader-topbar" class="reader-topbar">
+        <button id="btn-reader-back" class="icon-btn" type="button" aria-label="Volver a la lista">←</button>
+        <div class="reader-top-title">
+          <span id="reader-kicker" class="reader-kicker">CANTO</span>
+          <h2 id="reader-header-title" class="reader-header-title">Título</h2>
+        </div>
+        <div class="reader-top-actions">
+          <button id="btn-reader-fav" class="icon-btn" type="button" aria-label="Marcar favorito">☆</button>
+          <button id="btn-reader-theme" class="icon-btn" type="button" aria-label="Cambiar tema">🌙</button>
+          <button id="btn-reader-share" class="icon-btn" type="button" aria-label="Compartir por WhatsApp">📤</button>
+        </div>
+      </header>
+
+      <article id="reader-body" class="reader-body" title="Toca la letra para ocultar o mostrar los controles">
+        <div class="reader-article-inner">
+          <p id="reader-number-badge" class="reader-number-badge"></p>
+          <h2 id="reader-title" class="reader-title"></h2>
+          <p id="reader-subtitle" class="reader-subtitle hidden"></p>
+          <div id="reader-stanzas" class="reader-stanzas"></div>
+          <div class="reader-nav-row">
+            <button id="btn-prev-item" class="nav-step-btn" type="button">← Anterior</button>
+            <button id="btn-next-item" class="nav-step-btn" type="button">Siguiente →</button>
+          </div>
+        </div>
+      </article>
+
+      <footer id="reader-bottombar" class="reader-bottombar">
+        <span class="font-label">Letra</span>
+        <div class="font-controls">
+          <button id="btn-font-dec" class="font-btn" type="button" aria-label="Reducir tamaño de letra">A−</button>
+          <span id="font-size-value" class="font-size-value">19</span>
+          <button id="btn-font-inc" class="font-btn" type="button" aria-label="Aumentar tamaño de letra">A+</button>
+        </div>
+        <button id="btn-whatsapp" class="whatsapp-btn" type="button">WhatsApp</button>
+      </footer>
+    </section>
+
+    <!-- Portada & Créditos Overlay -->
+    <section id="portada-view" class="modal-view hidden" aria-label="Portada y Créditos">
+      <header class="reader-topbar">
+        <button id="btn-portada-back" class="icon-btn" type="button" aria-label="Cerrar portada">←</button>
+        <div class="reader-top-title">
+          <span class="reader-kicker">INFORMACIÓN</span>
+          <h2 class="reader-header-title">Portada y Créditos</h2>
+        </div>
+        <span id="offline-pill" class="offline-pill">Preparando offline…</span>
+      </header>
+      <div id="portada-content" class="modal-scroll"></div>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
