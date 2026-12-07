@@ -1,4 +1,4 @@
-const CACHE_NAME = 'himnario-ebp-v2';
+const CACHE_NAME = 'himnario-ebp-v3';
 
 const PRECACHE_ASSETS = [
   './',
@@ -11,7 +11,11 @@ const PRECACHE_ASSETS = [
   './assets/templo_mayor.jpg',
   './assets/icon-192.png',
   './assets/icon-512.png',
-  './assets/apple-touch-icon.png'
+  './assets/apple-touch-icon.png',
+  './assets/img_share_bg_cielo.jpg',
+  './assets/img_share_bg_olivo.jpg',
+  './assets/img_share_bg_santuario.jpg',
+  './assets/img_share_bg_campo.jpg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -31,8 +31,8 @@
             <button id="btn-install" class="icon-pill hidden" type="button" aria-label="Instalar aplicación">
               📲 Instalar
             </button>
-            <button id="btn-theme" class="icon-btn" type="button" aria-label="Cambiar tema claro u oscuro" title="Tema claro / oscuro">
-              🌙
+            <button id="btn-theme" class="icon-btn" type="button" aria-label="Personalizar tema y colores" title="Personalizar apariencia">
+              🎨
             </button>
             <button id="btn-portada" class="icon-btn" type="button" aria-label="Portada y créditos" title="Portada y Créditos">
               ℹ️
@@ -87,8 +87,8 @@
         </div>
         <div class="reader-top-actions">
           <button id="btn-reader-fav" class="icon-btn" type="button" aria-label="Marcar favorito">☆</button>
-          <button id="btn-reader-theme" class="icon-btn" type="button" aria-label="Cambiar tema">🌙</button>
-          <button id="btn-reader-share" class="icon-btn" type="button" aria-label="Compartir por WhatsApp">📤</button>
+          <button id="btn-reader-theme" class="icon-btn" type="button" aria-label="Personalizar tema y colores">🎨</button>
+          <button id="btn-reader-share" class="icon-btn" type="button" aria-label="Compartir canto">📤</button>
         </div>
       </header>
 
@@ -112,7 +112,7 @@
           <span id="font-size-value" class="font-size-value">19</span>
           <button id="btn-font-inc" class="font-btn" type="button" aria-label="Aumentar tamaño de letra">A+</button>
         </div>
-        <button id="btn-whatsapp" class="whatsapp-btn" type="button">WhatsApp</button>
+        <button id="btn-whatsapp" class="whatsapp-btn" type="button">Compartir</button>
       </footer>
     </section>
 
@@ -128,6 +128,82 @@
       </header>
       <div id="portada-content" class="modal-scroll"></div>
     </section>
+
+    <!-- Share Composer Sheet (Imagen personalizada / Texto) -->
+    <div id="share-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Compartir canto">
+      <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="share-sheet-title" class="sheet-title">Compartir</h3>
+          <button id="btn-close-share" class="icon-btn" type="button" aria-label="Cerrar">✕</button>
+        </div>
+
+        <div class="segmented-row">
+          <button id="share-mode-image" class="seg-btn active" type="button">🖼️ Como imagen</button>
+          <button id="share-mode-text" class="seg-btn" type="button">📝 Como texto</button>
+        </div>
+
+        <div id="share-image-pane" style="display:flex; flex-direction:column; gap:10px;">
+          <p class="sheet-label">Fondo (imagen o color):</p>
+          <div id="share-bg-list" class="swatches-row"></div>
+
+          <div id="share-stanza-wrap" class="hidden">
+            <p class="sheet-label" style="margin-bottom:6px;">Estrofas a incluir:</p>
+            <div id="share-stanza-list" class="jump-chips"></div>
+          </div>
+
+          <div class="preview-box">
+            <img id="share-preview-img" class="preview-img" alt="Vista previa de tarjeta para compartir" />
+          </div>
+
+          <div class="actions-row">
+            <button id="btn-download-img" class="btn-secondary" type="button">⬇ Descargar PNG</button>
+            <button id="btn-send-img" class="btn-primary" type="button">📤 Compartir imagen</button>
+          </div>
+        </div>
+
+        <div id="share-text-pane" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <div id="share-text-preview" class="text-preview-box"></div>
+          <div class="actions-row">
+            <button id="btn-send-text" class="btn-secondary" type="button">📤 Otras apps</button>
+            <button id="btn-send-wa-text" class="btn-primary" type="button">💬 WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personalización Sheet -->
+    <div id="theme-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Personalizar apariencia">
+      <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 class="sheet-title">Personalizar Apariencia</h3>
+          <button id="btn-close-theme" class="icon-btn" type="button" aria-label="Cerrar">✕</button>
+        </div>
+
+        <p class="sheet-label">Modo de pantalla</p>
+        <div class="segmented-row">
+          <button class="seg-btn" data-theme-mode="system" type="button">Sistema</button>
+          <button class="seg-btn" data-theme-mode="light" type="button">☀️ Claro</button>
+          <button class="seg-btn" data-theme-mode="dark" type="button">🌙 Oscuro</button>
+        </div>
+
+        <p class="sheet-label">Tema y color de fondo</p>
+        <div id="palette-list" class="palette-list"></div>
+
+        <p class="sheet-label">Tamaño de letra</p>
+        <div class="sample-box">
+          <div class="sheet-header" style="margin-bottom:8px;">
+            <strong id="theme-font-val" style="color:var(--primary);">19 px</strong>
+            <div class="font-controls">
+              <button id="btn-theme-font-dec" class="font-btn" type="button">A−</button>
+              <button id="btn-theme-font-inc" class="font-btn" type="button">A+</button>
+            </div>
+          </div>
+          <p id="theme-font-sample" style="margin:0; font-family:Georgia, serif;">“Alabad desde los cielos, en lo alto adorad…”</p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="./app.js"></script>
