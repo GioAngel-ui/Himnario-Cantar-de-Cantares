@@ -11,6 +11,7 @@ import com.example.data.model.Estribillo
 import com.example.data.model.HistorialItem
 import com.example.data.model.InformacionInicial
 import com.example.data.model.PortadaInfo
+import com.example.data.preferences.AppThemePalette
 import com.example.data.preferences.ReadingPreferences
 import com.example.data.preferences.ReadingPreferencesRepository
 import com.example.data.preferences.ThemeMode
@@ -235,6 +236,18 @@ class HimnarioViewModel(application: Application) : AndroidViewModel(application
     fun toggleDarkLightMode(currentlyDark: Boolean) {
         viewModelScope.launch {
             prefsRepo.setThemeMode(if (currentlyDark) ThemeMode.LIGHT else ThemeMode.DARK)
+        }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch {
+            prefsRepo.setThemeMode(mode)
+        }
+    }
+
+    fun setThemePalette(palette: AppThemePalette) {
+        viewModelScope.launch {
+            prefsRepo.setThemePalette(palette)
         }
     }
 

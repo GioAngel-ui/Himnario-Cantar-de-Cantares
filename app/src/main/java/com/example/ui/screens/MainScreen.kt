@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.StarBorder
@@ -113,16 +114,10 @@ fun MainScreen(
     onToggleFavorite: (Canto) -> Unit,
     onClearHistory: () -> Unit,
     onApplySuggestion: (String) -> Unit,
-    onToggleTheme: (Boolean) -> Unit,
+    onOpenPersonalizacion: () -> Unit,
     onOpenInfoInicial: () -> Unit,
     onOpenPortada: () -> Unit
 ) {
-    val systemDark = isSystemInDarkTheme()
-    val isDark = when (themeMode) {
-        ThemeMode.SYSTEM -> systemDark
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
 
@@ -205,19 +200,15 @@ fun MainScreen(
                     }
 
                     IconButton(
-                        onClick = { onToggleTheme(isDark) },
+                        onClick = onOpenPersonalizacion,
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .testTag("home_theme_toggle")
                     ) {
                         Icon(
-                            imageVector = if (isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                            contentDescription = if (isDark) {
-                                stringResource(R.string.reading_mode_light)
-                            } else {
-                                stringResource(R.string.reading_mode_dark)
-                            },
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            imageVector = Icons.Outlined.Palette,
+                            contentDescription = stringResource(R.string.personalize_appearance),
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
 

@@ -6,7 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -15,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.data.preferences.ThemeMode
+import com.example.ui.components.PersonalizacionSheet
 import com.example.ui.screens.EstribilloReadingScreen
 import com.example.ui.screens.InformacionInicialScreen
 import com.example.ui.screens.MainScreen
@@ -41,8 +44,23 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
 
-            HimnarioTheme(darkTheme = darkTheme) {
+            var showPersonalizacion by remember { mutableStateOf(false) }
+
+            HimnarioTheme(
+                darkTheme = darkTheme,
+                palette = readingPrefs.themePalette
+            ) {
                 val navController = rememberNavController()
+
+                if (showPersonalizacion) {
+                    PersonalizacionSheet(
+                        preferences = readingPrefs,
+                        onSelectThemeMode = viewModel::setThemeMode,
+                        onSelectPalette = viewModel::setThemePalette,
+                        onAdjustFontSize = viewModel::adjustFontSize,
+                        onDismiss = { showPersonalizacion = false }
+                    )
+                }
 
                 NavHost(
                     navController = navController,
@@ -65,7 +83,7 @@ class MainActivity : ComponentActivity() {
                             onToggleFavorite = viewModel::toggleFavorite,
                             onClearHistory = viewModel::clearHistory,
                             onApplySuggestion = viewModel::applySuggestion,
-                            onToggleTheme = viewModel::toggleDarkLightMode,
+                            onOpenPersonalizacion = { showPersonalizacion = true },
                             onOpenInfoInicial = {
                                 navController.navigate(ROUTE_INFO_INICIAL)
                             },
@@ -95,7 +113,7 @@ class MainActivity : ComponentActivity() {
                             onBack = { navController.popBackStack() },
                             onToggleFavorite = viewModel::toggleFavorite,
                             onAdjustFontSize = viewModel::adjustFontSize,
-                            onToggleTheme = viewModel::toggleDarkLightMode
+                            onOpenPersonalizacion = { showPersonalizacion = true }
                         )
                     }
 
@@ -116,7 +134,7 @@ class MainActivity : ComponentActivity() {
                             preferences = readingPrefs,
                             onBack = { navController.popBackStack() },
                             onAdjustFontSize = viewModel::adjustFontSize,
-                            onToggleTheme = viewModel::toggleDarkLightMode
+                            onOpenPersonalizacion = { showPersonalizacion = true }
                         )
                     }
 

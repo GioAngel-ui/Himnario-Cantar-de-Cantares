@@ -1,7 +1,5 @@
 package com.example.ui.screens
 
-import android.content.Context
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -12,7 +10,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -37,8 +34,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,7 +52,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -66,10 +61,9 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.Estribillo
 import com.example.data.preferences.ReadingPreferences
-import com.example.data.preferences.ThemeMode
 import com.example.search.HymnSearchEngine
+import com.example.ui.components.ShareComposerSheet
 import com.example.ui.theme.LoraFontFamily
-import com.example.ui.viewmodel.HimnarioViewModel
 
 @Composable
 fun EstribilloReadingScreen(
@@ -77,19 +71,21 @@ fun EstribilloReadingScreen(
     preferences: ReadingPreferences,
     onBack: () -> Unit,
     onAdjustFontSize: (Float) -> Unit,
-    onToggleTheme: (Boolean) -> Unit
+    onOpenPersonalizacion: () -> Unit
 ) {
     BackHandler(onBack = onBack)
 
-    val context = LocalContext.current
-    val systemDark = isSystemInDarkTheme()
-    val isDark = when (preferences.themeMode) {
-        ThemeMode.SYSTEM -> systemDark
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
-
     var controlsVisible by remember { mutableStateOf(true) }
+    var shareSheetVisible by remember { mutableStateOf(false) }
+    var sharePreferWhatsApp by remember { mutableStateOf(false) }
+
+    if (shareSheetVisible && estribillo != null) {
+        ShareComposerSheet(
+            estribillo = estribillo,
+            preferWhatsApp = sharePreferWhatsApp,
+            onDismiss = { shareSheetVisible = false }
+        )
+    }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -226,23 +222,22 @@ fun EstribilloReadingScreen(
                     )
 
                     IconButton(
-                        onClick = { onToggleTheme(isDark) },
+                        onClick = onOpenPersonalizacion,
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .testTag("estribillo_theme_button")
                     ) {
                         Icon(
-                            imageVector = if (isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                            contentDescription = if (isDark) {
-                                stringResource(R.string.reading_mode_light)
-                            } else {
-                                stringResource(R.string.reading_mode_dark)
-                            }
+                            imageVector = Icons.Outlined.Palette,
+                            contentDescription = stringResource(R.string.personalize_appearance)
                         )
                     }
 
                     IconButton(
-                        onClick = { shareEstribillo(context, estribillo, preferWhatsApp = false) },
+                        onClick = {
+                            sharePreferWhatsApp = false
+                            shareSheetVisible = true
+                        },
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .testTag("estribillo_share_button")
@@ -313,7 +308,10 @@ fun EstribilloReadingScreen(
                     }
 
                     Button(
-                        onClick = { shareEstribillo(context, estribillo, preferWhatsApp = true) },
+                        onClick = {
+                            sharePreferWhatsApp = true
+                            shareSheetVisible = true
+                        },
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
@@ -331,7 +329,7 @@ fun EstribilloReadingScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "WhatsApp",
+                            text = "Compartir",
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -339,28 +337,4 @@ fun EstribilloReadingScreen(
             }
         }
     }
-}
-
-private fun shareEstribillo(context: Context, estribillo: Estribillo, preferWhatsApp: Boolean) {
-    val shareText = HimnarioViewModel.formatEstribilloShareText(estribillo)
-    if (preferWhatsApp) {
-        val waIntent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, shareText)
-            setPackage("com.whatsapp")
-        }
-        if (waIntent.resolveActivity(context.packageManager) != null) {
-            context.startActivity(waIntent)
-            return
-        }
-    }
-    val genericIntent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(
-            Intent.EXTRA_SUBJECT,
-            "Estribillo ${estribillo.numero} - ${HymnSearchEngine.formatDisplayTitle(estribillo.titulo)}"
-        )
-        putExtra(Intent.EXTRA_TEXT, shareText)
-    }
-    context.startActivity(Intent.createChooser(genericIntent, context.getString(R.string.share_estribillo)))
 }

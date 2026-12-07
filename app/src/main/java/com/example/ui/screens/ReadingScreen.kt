@@ -1,7 +1,5 @@
 package com.example.ui.screens
 
-import android.content.Context
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -12,7 +10,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,8 +38,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -61,7 +57,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
@@ -73,13 +68,12 @@ import com.example.R
 import com.example.data.model.Canto
 import com.example.data.model.Estrofa
 import com.example.data.preferences.ReadingPreferences
-import com.example.data.preferences.ThemeMode
 import com.example.search.HymnSearchEngine
+import com.example.ui.components.ShareComposerSheet
 import com.example.ui.theme.FavoriteStarGold
 import com.example.ui.theme.LoraFontFamily
 import com.example.ui.theme.SearchHighlightBg
 import com.example.ui.theme.SearchHighlightText
-import com.example.ui.viewmodel.HimnarioViewModel
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -91,20 +85,22 @@ fun ReadingScreen(
     onBack: () -> Unit,
     onToggleFavorite: (Canto) -> Unit,
     onAdjustFontSize: (Float) -> Unit,
-    onToggleTheme: (Boolean) -> Unit
+    onOpenPersonalizacion: () -> Unit
 ) {
     BackHandler(onBack = onBack)
 
-    val context = LocalContext.current
-    val systemDark = isSystemInDarkTheme()
-    val isDark = when (preferences.themeMode) {
-        ThemeMode.SYSTEM -> systemDark
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
-
     // Tap reading area to toggle distraction-free immersive controls
     var controlsVisible by remember { mutableStateOf(true) }
+    var shareSheetVisible by remember { mutableStateOf(false) }
+    var sharePreferWhatsApp by remember { mutableStateOf(false) }
+
+    if (shareSheetVisible && canto != null) {
+        ShareComposerSheet(
+            canto = canto,
+            preferWhatsApp = sharePreferWhatsApp,
+            onDismiss = { shareSheetVisible = false }
+        )
+    }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -272,18 +268,14 @@ fun ReadingScreen(
                     )
 
                     IconButton(
-                        onClick = { onToggleTheme(isDark) },
+                        onClick = onOpenPersonalizacion,
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .testTag("reading_theme_button")
                     ) {
                         Icon(
-                            imageVector = if (isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                            contentDescription = if (isDark) {
-                                stringResource(R.string.reading_mode_light)
-                            } else {
-                                stringResource(R.string.reading_mode_dark)
-                            }
+                            imageVector = Icons.Outlined.Palette,
+                            contentDescription = stringResource(R.string.personalize_appearance)
                         )
                     }
 
@@ -305,7 +297,10 @@ fun ReadingScreen(
                     }
 
                     IconButton(
-                        onClick = { shareCanto(context, canto, preferWhatsApp = false) },
+                        onClick = {
+                            sharePreferWhatsApp = false
+                            shareSheetVisible = true
+                        },
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .testTag("reading_share_button")
@@ -381,9 +376,12 @@ fun ReadingScreen(
                         }
                     }
 
-                    // Share via WhatsApp button
+                    // Share composer button (Image / WhatsApp / Text)
                     Button(
-                        onClick = { shareCanto(context, canto, preferWhatsApp = true) },
+                        onClick = {
+                            sharePreferWhatsApp = true
+                            shareSheetVisible = true
+                        },
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
@@ -401,7 +399,7 @@ fun ReadingScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "WhatsApp",
+                            text = "Compartir",
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -482,26 +480,4 @@ private fun StanzaBlock(
             )
         }
     }
-}
-
-private fun shareCanto(context: Context, canto: Canto, preferWhatsApp: Boolean) {
-    val shareText = HimnarioViewModel.formatShareText(canto)
-    if (preferWhatsApp) {
-        val waIntent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, shareText)
-            setPackage("com.whatsapp")
-        }
-        val canOpenWa = waIntent.resolveActivity(context.packageManager) != null
-        if (canOpenWa) {
-            context.startActivity(waIntent)
-            return
-        }
-    }
-    val genericIntent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, "${canto.numero} - ${HymnSearchEngine.formatDisplayTitle(canto.titulo)}")
-        putExtra(Intent.EXTRA_TEXT, shareText)
-    }
-    context.startActivity(Intent.createChooser(genericIntent, context.getString(R.string.share_hymn)))
 }

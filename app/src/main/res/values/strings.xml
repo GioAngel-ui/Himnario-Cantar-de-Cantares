@@ -22,6 +22,7 @@
     <string name="share_whatsapp">Compartir por WhatsApp</string>
     <string name="reading_mode_light">Modo claro</string>
     <string name="reading_mode_dark">Modo oscuro</string>
+    <string name="personalize_appearance">Personalizar tema y colores</string>
     <string name="font_increase">Aumentar tamaño de letra</string>
     <string name="font_decrease">Disminuir tamaño de letra</string>
     <string name="did_you_mean">¿Quisiste decir…?</string>

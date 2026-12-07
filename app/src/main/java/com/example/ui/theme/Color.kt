@@ -2,7 +2,7 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Warm Parchment Light Palette (inspired by Himnario Cantar de Cantares)
+// 1. Warm Parchment Light Palette (inspired by Himnario Cantar de Cantares)
 val LightBackground = Color(0xFFFAF6ED)
 val LightSurface = Color(0xFFF3ECE0)
 val LightSurfaceVariant = Color(0xFFE7DEC9)
@@ -39,6 +39,80 @@ val DarkOnSurface = Color(0xFFF2EDE2)
 val DarkOnSurfaceVariant = Color(0xFFB3AA99)
 val DarkOutline = Color(0xFF383E4B)
 val DarkOutlineVariant = Color(0xFF282D38)
+
+// 2. Azul Celestial Palette
+val BlueLightBg = Color(0xFFF3F7FC)
+val BlueLightSurface = Color(0xFFE7EFF8)
+val BlueLightSurfaceVar = Color(0xFFD9E5F3)
+val BlueLightPrimary = Color(0xFF1C4E80)
+val BlueLightPrimaryContainer = Color(0xFFD6E6FA)
+val BlueLightOnPrimaryContainer = Color(0xFF0A2746)
+val BlueLightSecondary = Color(0xFF84631D)
+val BlueLightSecondaryContainer = Color(0xFFF2E3BE)
+val BlueLightOutline = Color(0xFFB4C5DA)
+val BlueLightOutlineVar = Color(0xFFD3DFED)
+
+val BlueDarkBg = Color(0xFF0B121E)
+val BlueDarkSurface = Color(0xFF121C2C)
+val BlueDarkSurfaceVar = Color(0xFF1B283D)
+val BlueDarkPrimary = Color(0xFF8EC1F2)
+val BlueDarkOnPrimary = Color(0xFF082A4A)
+val BlueDarkPrimaryContainer = Color(0xFF163D66)
+val BlueDarkOnPrimaryContainer = Color(0xFFD6E9FF)
+
+// 3. Verde Olivo Palette
+val OliveLightBg = Color(0xFFF4F7F1)
+val OliveLightSurface = Color(0xFFE9EFE3)
+val OliveLightSurfaceVar = Color(0xFFDCE5D3)
+val OliveLightPrimary = Color(0xFF2E5A36)
+val OliveLightPrimaryContainer = Color(0xFFD7ECD9)
+val OliveLightOnPrimaryContainer = Color(0xFF0F2D15)
+val OliveLightOutline = Color(0xFFB7C5AF)
+val OliveLightOutlineVar = Color(0xFFD5E0CE)
+
+val OliveDarkBg = Color(0xFF0D140F)
+val OliveDarkSurface = Color(0xFF151F18)
+val OliveDarkSurfaceVar = Color(0xFF1F2D23)
+val OliveDarkPrimary = Color(0xFF96D1A1)
+val OliveDarkOnPrimary = Color(0xFF0D3316)
+val OliveDarkPrimaryContainer = Color(0xFF1E4826)
+val OliveDarkOnPrimaryContainer = Color(0xFFD5F4DA)
+
+// 4. Marfil Dorado Palette
+val GoldLightBg = Color(0xFFFFFCF5)
+val GoldLightSurface = Color(0xFFF7F0DE)
+val GoldLightSurfaceVar = Color(0xFFEDE2C7)
+val GoldLightPrimary = Color(0xFF7D5A12)
+val GoldLightPrimaryContainer = Color(0xFFF6E7BE)
+val GoldLightOnPrimaryContainer = Color(0xFF312100)
+val GoldLightSecondary = Color(0xFF732C2C)
+val GoldLightSecondaryContainer = Color(0xFFF4DFDA)
+
+val GoldDarkBg = Color(0xFF13110C)
+val GoldDarkSurface = Color(0xFF1D1A12)
+val GoldDarkSurfaceVar = Color(0xFF292419)
+val GoldDarkPrimary = Color(0xFFE7C46F)
+val GoldDarkOnPrimary = Color(0xFF332300)
+val GoldDarkPrimaryContainer = Color(0xFF4F3B09)
+val GoldDarkOnPrimaryContainer = Color(0xFFFFEAA9)
+
+// 5. Sepia Antiguo Palette
+val SepiaLightBg = Color(0xFFF3E9D2)
+val SepiaLightSurface = Color(0xFFEADBC0)
+val SepiaLightSurfaceVar = Color(0xFFDFCEAF)
+val SepiaLightPrimary = Color(0xFF6E3F1D)
+val SepiaLightPrimaryContainer = Color(0xFFF3DCC8)
+val SepiaLightOnPrimaryContainer = Color(0xFF331805)
+val SepiaLightOutline = Color(0xFFC2AE8E)
+val SepiaLightOutlineVar = Color(0xFFD8C7A9)
+
+val SepiaDarkBg = Color(0xFF16110D)
+val SepiaDarkSurface = Color(0xFF211A14)
+val SepiaDarkSurfaceVar = Color(0xFF2E241C)
+val SepiaDarkPrimary = Color(0xFFE0B187)
+val SepiaDarkOnPrimary = Color(0xFF3C1D07)
+val SepiaDarkPrimaryContainer = Color(0xFF562F12)
+val SepiaDarkOnPrimaryContainer = Color(0xFFFFDFC4)
 
 // Semantic Accents
 val SearchHighlightBg = Color(0xFFFFEB3B)
