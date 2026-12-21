@@ -1,5 +1,6 @@
 package com.example.ui.share
 
+import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -11,7 +12,11 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.media.MediaScannerConnection
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -168,6 +173,7 @@ object ShareImageRenderer {
     private const val CANVAS_WIDTH = 1080
     private const val HORIZONTAL_PADDING = 76
     private const val MIN_CANVAS_HEIGHT = 1350
+    private const val MAX_CANVAS_HEIGHT = 4096
 
     fun fromCanto(canto: Canto, selectedIndices: Set<Int>? = null): ShareCardContent {
         val chosen = if (selectedIndices.isNullOrEmpty()) {
@@ -176,17 +182,22 @@ object ShareImageRenderer {
             canto.letra_completa.filterIndexed { idx, _ -> idx in selectedIndices }
         }
         val sections = (chosen.ifEmpty { canto.letra_completa }).map { st ->
+            val label = when {
+                st.es_coro -> st.numero_estrofa.ifBlank { "CORO" }
+                st.numero_estrofa.all { it.isDigit() } && st.numero_estrofa.isNotEmpty() -> "Estrofa ${st.numero_estrofa}"
+                else -> st.numero_estrofa
+            }
             ShareableSection(
-                label = if (st.es_coro) "CORO" else "Estrofa ${st.numero_estrofa}",
-                text = st.texto.trim(),
+                label = label,
+                text = st.texto,
                 isCoro = st.es_coro
             )
         }
         return ShareCardContent(
-            badge = "Canto ${canto.numero}",
-            title = HymnSearchEngine.formatDisplayTitle(canto.titulo),
+            badge = "Canto ${canto.displayNumber}",
+            title = canto.titulo,
             sections = sections,
-            fileSlug = "canto_${canto.numero.replace(" ", "_")}"
+            fileSlug = "canto_${canto.displayNumber.replace(" ", "_")}"
         )
     }
 
@@ -197,11 +208,49 @@ object ShareImageRenderer {
             .filter { it.isNotEmpty() }
             .map { ShareableSection(label = "", text = it, isCoro = false) }
         return ShareCardContent(
-            badge = "Estribillo ${estribillo.numero}",
+            badge = "Estribillo Oficial ${estribillo.displayNumber}",
             title = HymnSearchEngine.formatDisplayTitle(estribillo.titulo),
             subtitle = estribillo.subtitulo,
             sections = paragraphs,
-            fileSlug = "estribillo_${estribillo.numero}"
+            fileSlug = "estribillo_oficial_${estribillo.displayNumber.replace(" ", "_")}"
+        )
+    }
+
+    fun fromCorito(
+        corito: com.example.data.model.Corito,
+        selectedIndices: Set<Int>? = null
+    ): ShareCardContent {
+        val sections = if (corito.letra_completa.isNotEmpty()) {
+            val chosen = if (selectedIndices.isNullOrEmpty()) {
+                corito.letra_completa
+            } else {
+                corito.letra_completa.filterIndexed { idx, _ -> idx in selectedIndices }
+            }
+            (chosen.ifEmpty { corito.letra_completa }).map { st ->
+                val label = when {
+                    st.es_coro -> st.numero_estrofa.ifBlank { "CORO" }
+                    st.numero_estrofa.all { it.isDigit() } && st.numero_estrofa.isNotEmpty() -> "Estrofa ${st.numero_estrofa}"
+                    else -> st.numero_estrofa
+                }
+                ShareableSection(
+                    label = label,
+                    text = st.texto,
+                    isCoro = st.es_coro
+                )
+            }
+        } else {
+            corito.lyricsPlain
+                .split("\n\n")
+                .filter { it.isNotBlank() }
+                .map { ShareableSection(label = "", text = it, isCoro = false) }
+        }
+        val badgeText = if (corito.displayNumber.isNotBlank()) "Estribillo ${corito.displayNumber}" else "Estribillo"
+        return ShareCardContent(
+            badge = badgeText,
+            title = corito.titulo,
+            subtitle = corito.category,
+            sections = sections,
+            fileSlug = "estribillo_${corito.docId.replace(" ", "_")}"
         )
     }
 
@@ -318,7 +367,7 @@ object ShareImageRenderer {
 
         val computedHeight = topMargin + headerBlockHeight + dividerGapTop + 3 + dividerGapBottom +
             allSectionsHeight + footerBlockHeight
-        val canvasHeight = max(MIN_CANVAS_HEIGHT, computedHeight)
+        val canvasHeight = computedHeight.coerceIn(MIN_CANVAS_HEIGHT, MAX_CANVAS_HEIGHT)
 
         val bitmap = Bitmap.createBitmap(CANVAS_WIDTH, canvasHeight, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -416,7 +465,7 @@ object ShareImageRenderer {
             val innerX = leftX + if (sec.isCoro) 28f else 0f
             var innerY = bodyY + if (sec.isCoro) 22f else 0f
             if (sec.label.isNotBlank()) {
-                canvas.drawText(sec.label.uppercase(), innerX, innerY + 22f, labelPaint)
+                canvas.drawText(sec.label, innerX, innerY + 22f, labelPaint)
                 innerY += 34f
             }
 
@@ -467,6 +516,72 @@ object ShareImageRenderer {
         )
     }
 
+    /**
+     * Guarda la imagen generada directamente en el dispositivo sin solicitar permisos de almacenamiento
+     * (cumpliendo las políticas de Google Play):
+     * - Android 10+ (API 29+): MediaStore en Pictures/Himnario EBP.
+     * - Android 7-9 (API 24-28): directorio externo privado Pictures/Himnario EBP + MediaScanner.
+     */
+    fun saveBitmapToGallery(
+        context: Context,
+        bitmap: Bitmap,
+        fileSlug: String
+    ): Result<Uri> = runCatching {
+        val safeSlug = fileSlug
+            .replace(Regex("[^a-zA-Z0-9_\\-]"), "_")
+            .ifBlank { "canto" }
+        val fileName = "Himnario_EBP_${safeSlug}_${System.currentTimeMillis()}.png"
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val resolver = context.contentResolver
+            val contentValues = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                put(
+                    MediaStore.Images.Media.RELATIVE_PATH,
+                    "${Environment.DIRECTORY_PICTURES}/Himnario EBP"
+                )
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+                ?: throw IllegalStateException("No se pudo crear el archivo en la galería")
+            try {
+                resolver.openOutputStream(uri)?.use { stream ->
+                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) {
+                        throw IllegalStateException("No se pudo guardar la imagen PNG")
+                    }
+                } ?: throw IllegalStateException("No se pudo abrir el flujo de salida")
+
+                contentValues.clear()
+                contentValues.put(MediaStore.Images.Media.IS_PENDING, 0)
+                resolver.update(uri, contentValues, null, null)
+                uri
+            } catch (t: Throwable) {
+                runCatching { resolver.delete(uri, null, null) }
+                throw t
+            }
+        } else {
+            val baseDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+                ?: context.filesDir
+            val albumDir = File(baseDir, "Himnario EBP").apply { mkdirs() }
+            val outFile = File(albumDir, fileName)
+            FileOutputStream(outFile).use { stream ->
+                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) {
+                    throw IllegalStateException("No se pudo guardar la imagen PNG")
+                }
+            }
+            runCatching {
+                MediaScannerConnection.scanFile(
+                    context,
+                    arrayOf(outFile.absolutePath),
+                    arrayOf("image/png"),
+                    null
+                )
+            }
+            Uri.fromFile(outFile)
+        }
+    }
+
     private fun drawBackground(
         context: Context,
         canvas: Canvas,
@@ -479,27 +594,31 @@ object ShareImageRenderer {
                 BitmapFactory.decodeResource(context.resources, bgResId)
             }.getOrNull()
             if (rawBg != null) {
-                val scale = max(
-                    CANVAS_WIDTH.toFloat() / rawBg.width.toFloat(),
-                    canvasHeight.toFloat() / rawBg.height.toFloat()
-                )
-                val scaledW = (rawBg.width * scale).roundToInt()
-                val scaledH = (rawBg.height * scale).roundToInt()
-                val left = (CANVAS_WIDTH - scaledW) / 2
-                val top = (canvasHeight - scaledH) / 2
-                val dstRect = Rect(left, top, left + scaledW, top + scaledH)
-                canvas.drawBitmap(rawBg, null, dstRect, Paint(Paint.FILTER_BITMAP_FLAG))
-
-                if (style.overlayColor != Color.TRANSPARENT) {
-                    canvas.drawRect(
-                        0f,
-                        0f,
-                        CANVAS_WIDTH.toFloat(),
-                        canvasHeight.toFloat(),
-                        Paint().apply { color = style.overlayColor }
+                try {
+                    val scale = max(
+                        CANVAS_WIDTH.toFloat() / rawBg.width.toFloat(),
+                        canvasHeight.toFloat() / rawBg.height.toFloat()
                     )
+                    val scaledW = (rawBg.width * scale).roundToInt()
+                    val scaledH = (rawBg.height * scale).roundToInt()
+                    val left = (CANVAS_WIDTH - scaledW) / 2
+                    val top = (canvasHeight - scaledH) / 2
+                    val dstRect = Rect(left, top, left + scaledW, top + scaledH)
+                    canvas.drawBitmap(rawBg, null, dstRect, Paint(Paint.FILTER_BITMAP_FLAG))
+
+                    if (style.overlayColor != Color.TRANSPARENT) {
+                        canvas.drawRect(
+                            0f,
+                            0f,
+                            CANVAS_WIDTH.toFloat(),
+                            canvasHeight.toFloat(),
+                            Paint().apply { color = style.overlayColor }
+                        )
+                    }
+                    return
+                } finally {
+                    if (!rawBg.isRecycled) rawBg.recycle()
                 }
-                return
             }
         }
 
@@ -529,29 +648,33 @@ object ShareImageRenderer {
             BitmapFactory.decodeResource(context.resources, R.drawable.logo_ebp)
         }.getOrNull() ?: return
 
-        val logoLeft = CANVAS_WIDTH - HORIZONTAL_PADDING - logoWidth
-        val logoTop = topMargin
+        try {
+            val logoLeft = CANVAS_WIDTH - HORIZONTAL_PADDING - logoWidth
+            val logoTop = topMargin
 
-        if (style.isDark) {
-            val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.argb(232, 250, 246, 237)
+            if (style.isDark) {
+                val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.argb(232, 250, 246, 237)
+                }
+                val pad = 12f
+                canvas.drawRoundRect(
+                    RectF(
+                        logoLeft - pad,
+                        logoTop - pad,
+                        (logoLeft + logoWidth) + pad,
+                        (logoTop + logoHeight) + pad
+                    ),
+                    20f,
+                    20f,
+                    haloPaint
+                )
             }
-            val pad = 12f
-            canvas.drawRoundRect(
-                RectF(
-                    logoLeft - pad,
-                    logoTop - pad,
-                    (logoLeft + logoWidth) + pad,
-                    (logoTop + logoHeight) + pad
-                ),
-                20f,
-                20f,
-                haloPaint
-            )
-        }
 
-        val dstRect = Rect(logoLeft, logoTop, logoLeft + logoWidth, logoTop + logoHeight)
-        canvas.drawBitmap(logoBitmap, null, dstRect, Paint(Paint.FILTER_BITMAP_FLAG))
+            val dstRect = Rect(logoLeft, logoTop, logoLeft + logoWidth, logoTop + logoHeight)
+            canvas.drawBitmap(logoBitmap, null, dstRect, Paint(Paint.FILTER_BITMAP_FLAG))
+        } finally {
+            if (!logoBitmap.isRecycled) logoBitmap.recycle()
+        }
     }
 
     private fun buildStaticLayout(

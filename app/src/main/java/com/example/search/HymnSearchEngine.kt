@@ -1,11 +1,13 @@
 package com.example.search
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import com.example.data.model.Canto
+import com.example.data.model.HymnNumberFormatter
 import java.text.Normalizer
 import kotlin.math.abs
 import kotlin.math.max
@@ -20,6 +22,7 @@ enum class SearchMatchType(val priority: Int, val label: String) {
     SEMANTIC_SUGGESTION(5, "Afinidad temática")
 }
 
+@Immutable
 data class SearchResult(
     val canto: Canto,
     val matchType: SearchMatchType,
@@ -29,6 +32,7 @@ data class SearchResult(
     val highlightTerms: Set<String>
 )
 
+@Immutable
 data class SearchResponse(
     val query: String,
     val results: List<SearchResult>,
@@ -62,8 +66,7 @@ object HymnSearchEngine {
     private val DIACRITICS_REGEX = Regex("\\p{Mn}+")
     private val NON_ALNUM_REGEX = Regex("[^a-z0-9\\s]")
     private val MULTI_SPACE_REGEX = Regex("\\s+")
-    private val DIGITS_ONLY_REGEX = Regex("^\\d{1,4}$")
-    private val NUMBER_WITH_SUFFIX_REGEX = Regex("^(\\d{1,4})\\s*([a-b])?$")
+    private val WORD_REGEX = Regex("[\\p{L}\\p{N}]+")
 
     private val STOP_WORDS = setOf(
         "el", "la", "los", "las", "un", "una", "unos", "unas", "de", "del",
@@ -113,7 +116,7 @@ object HymnSearchEngine {
 
     fun buildIndex(cantos: List<Canto>): List<IndexedHymn> {
         return cantos.map { canto ->
-            val normNum = normalizeText(canto.numero)
+            val normNum = normalizeText(canto.displayNumber)
             val normTitle = normalizeText(canto.titulo)
             val titleTokens = tokenize(normTitle)
             val indexedStanzas = canto.letra_completa.map { est ->
@@ -170,44 +173,64 @@ object HymnSearchEngine {
         }
 
         val queryTokens = tokenize(normQuery)
-        val isDigitsQuery = DIGITS_ONLY_REGEX.matches(normQuery)
-        val numSuffixMatch = NUMBER_WITH_SUFFIX_REGEX.matchEntire(normQuery)
+        val parsedNumeric = HymnNumberFormatter.parseNumericQuery(trimmed)
 
         val matched = ArrayList<SearchResult>(64)
 
-        // 1. Numeric query mode (e.g. "45", "315", "315 a")
-        if (isDigitsQuery || numSuffixMatch != null) {
-            val qNum = (numSuffixMatch?.groupValues?.get(1) ?: normQuery).toIntOrNull()
+        // 1. Numeric query mode (e.g. "45", "315", "315-A", "315A", "315 A")
+        if (parsedNumeric != null) {
+            val (qNum, qSuffix) = parsedNumeric
+            val qDigits = qNum.toString()
             for (h in index) {
-                val exactMatch = h.normNumber == normQuery || (isDigitsQuery && h.canto.numeroBase == qNum)
-                if (exactMatch) {
-                    matched.add(
-                        SearchResult(
-                            canto = h.canto,
-                            matchType = SearchMatchType.EXACT_NUMBER,
-                            score = 1000.0 - h.canto.numero.length,
-                            matchedStanzaLabel = null,
-                            matchedSnippet = h.stanzas.firstOrNull()?.rawText?.lineSequence()?.take(2)?.joinToString(" / "),
-                            highlightTerms = setOf(normQuery)
+                if (qSuffix != null) {
+                    val exactVariant = h.canto.numeroBase == qNum &&
+                        h.canto.numberSuffix.equals(qSuffix, ignoreCase = true)
+                    val prefixVariant = h.canto.numeroBase == qNum &&
+                        h.canto.numberSuffix.startsWith(qSuffix, ignoreCase = true)
+                    if (exactVariant || prefixVariant) {
+                        matched.add(
+                            SearchResult(
+                                canto = h.canto,
+                                matchType = SearchMatchType.EXACT_NUMBER,
+                                score = if (exactVariant) 1000.0 else 850.0,
+                                matchedStanzaLabel = null,
+                                matchedSnippet = h.stanzas.firstOrNull()?.rawText?.lineSequence()?.take(2)?.joinToString(" / "),
+                                highlightTerms = setOf(normQuery)
+                            )
                         )
-                    )
-                } else if (isDigitsQuery && h.normNumber.startsWith(normQuery)) {
-                    matched.add(
-                        SearchResult(
-                            canto = h.canto,
-                            matchType = SearchMatchType.EXACT_NUMBER,
-                            score = 500.0 - h.canto.numeroBase * 0.01,
-                            matchedStanzaLabel = null,
-                            matchedSnippet = h.stanzas.firstOrNull()?.rawText?.lineSequence()?.take(2)?.joinToString(" / "),
-                            highlightTerms = setOf(normQuery)
+                    }
+                } else {
+                    val exactBase = h.canto.numeroBase == qNum
+                    if (exactBase) {
+                        matched.add(
+                            SearchResult(
+                                canto = h.canto,
+                                matchType = SearchMatchType.EXACT_NUMBER,
+                                score = if (h.canto.numberSuffix.isEmpty()) 1000.0 else 995.0,
+                                matchedStanzaLabel = null,
+                                matchedSnippet = h.stanzas.firstOrNull()?.rawText?.lineSequence()?.take(2)?.joinToString(" / "),
+                                highlightTerms = setOf(normQuery)
+                            )
                         )
-                    )
+                    } else if (h.canto.numeroBase.toString().startsWith(qDigits)) {
+                        matched.add(
+                            SearchResult(
+                                canto = h.canto,
+                                matchType = SearchMatchType.EXACT_NUMBER,
+                                score = 500.0 - h.canto.numeroBase * 0.01,
+                                matchedStanzaLabel = null,
+                                matchedSnippet = h.stanzas.firstOrNull()?.rawText?.lineSequence()?.take(2)?.joinToString(" / "),
+                                highlightTerms = setOf(normQuery)
+                            )
+                        )
+                    }
                 }
             }
             if (matched.isNotEmpty()) {
                 val sorted = matched.sortedWith(
                     compareByDescending<SearchResult> { it.score }
                         .thenBy { it.canto.numeroBase }
+                        .thenBy { it.canto.numberSuffix }
                 )
                 val ms = (System.nanoTime() - startNs) / 1_000_000L
                 return SearchResponse(rawQuery, sorted, false, emptyList(), ms)
@@ -337,6 +360,7 @@ object HymnSearchEngine {
                 compareBy<SearchResult> { it.matchType.priority }
                     .thenByDescending { it.score }
                     .thenBy { it.canto.numeroBase }
+                    .thenBy { it.canto.numberSuffix }
             )
             val ms = (System.nanoTime() - startNs) / 1_000_000L
             return SearchResponse(rawQuery, sorted, false, emptyList(), ms)
@@ -588,6 +612,7 @@ object HymnSearchEngine {
             compareByDescending<SearchResult> { it.score }
                 .thenByDescending { it.canto.veces_usado }
                 .thenBy { it.canto.numeroBase }
+                .thenBy { it.canto.numberSuffix }
         ).take(5)
 
         if (top5.isNotEmpty()) return top5
@@ -613,11 +638,15 @@ object HymnSearchEngine {
         val suggestions = LinkedHashSet<String>()
 
         // 1. If numeric query didn't match, suggest closest valid hymn numbers
-        val qNum = normQuery.toIntOrNull()
+        val qNum = HymnNumberFormatter.parseNumericQuery(normQuery)?.first ?: normQuery.toIntOrNull()
         if (qNum != null) {
-            index.sortedBy { abs(it.canto.numeroBase - qNum) }
+            index.sortedWith(
+                compareBy<IndexedHymn> { abs(it.canto.numeroBase - qNum) }
+                    .thenBy { it.canto.numeroBase }
+                    .thenBy { it.canto.numberSuffix }
+            )
                 .take(3)
-                .forEach { suggestions.add("${it.canto.numero} - ${formatDisplayTitle(it.canto.titulo)}") }
+                .forEach { suggestions.add("${it.canto.displayNumber} - ${formatDisplayTitle(it.canto.titulo)}") }
             return suggestions.take(3).toList()
         }
 
@@ -699,16 +728,8 @@ object HymnSearchEngine {
     }
 
     fun formatDisplayTitle(rawTitle: String): String {
-        val trimmed = rawTitle.trim()
-        val letters = trimmed.filter { it.isLetter() }
-        if (letters.isEmpty()) return trimmed
-        // Keep natural casing if already mixed, convert ALL CAPS smoothly to Sentence/Title case
-        val upperRatio = letters.count { it.isUpperCase() }.toFloat() / letters.length
-        return if (upperRatio > 0.85f) {
-            trimmed.lowercase().replaceFirstChar { it.uppercaseChar() }
-        } else {
-            trimmed
-        }
+        // Conservar exactamente las mayúsculas y formato editados en Firestore/web.
+        return rawTitle
     }
 
     /**
@@ -722,6 +743,9 @@ object HymnSearchEngine {
         highlightBg: Color,
         highlightTextColor: Color
     ): AnnotatedString {
+        if (query.isBlank() && highlightTerms.isEmpty()) {
+            return AnnotatedString(rawText)
+        }
         val normQuery = normalizeText(query)
         val qTokens = tokenize(normQuery).filter { it !in STOP_WORDS && it.length >= 2 }
         val allNormTerms = (highlightTerms + qTokens).filter { it.length >= 2 }.toSet()
@@ -729,11 +753,9 @@ object HymnSearchEngine {
             return AnnotatedString(rawText)
         }
 
-        // Find every word span in rawText and check if normalized word matches any highlight term
-        val wordRegex = Regex("[\\p{L}\\p{N}]+")
         val rangesToHighlight = ArrayList<IntRange>()
 
-        for (match in wordRegex.findAll(rawText)) {
+        for (match in WORD_REGEX.findAll(rawText)) {
             val word = match.value
             val normWord = normalizeText(word)
             if (normWord.isEmpty()) continue

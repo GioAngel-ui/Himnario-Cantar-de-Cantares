@@ -12,12 +12,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.Estribillo
+import com.example.data.model.HymnNumberFormatter
 import com.example.search.HymnSearchEngine
 import com.example.ui.theme.LoraFontFamily
 
@@ -40,7 +45,7 @@ import com.example.ui.theme.LoraFontFamily
 fun EstribillosContent(
     estribillos: List<Estribillo>,
     colofon: String,
-    onOpenEstribillo: (Int) -> Unit
+    onOpenEstribillo: (String) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier
@@ -54,21 +59,22 @@ fun EstribillosContent(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f))
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
             ) {
                 Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
                     Text(
-                        text = "Estribillos y Coritos (${estribillos.size})",
+                        text = "Estribillos Oficiales (${estribillos.size})",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Cantos breves de alabanza y adoración congregacional. Toca cualquiera para abrir en modo lectura.",
+                        text = "Los 26 estribillos oficiales impresos en el himnario. Toca cualquiera para leerlo o reproducir su audio.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                     )
                 }
             }
@@ -76,11 +82,14 @@ fun EstribillosContent(
 
         items(
             items = estribillos,
-            key = { it.numero }
+            key = { it.docId.ifBlank { HymnNumberFormatter.buildDocId("refrains", it.numero, it.numberSuffix) } }
         ) { estribillo ->
+            val estDocId = estribillo.docId.ifBlank {
+                HymnNumberFormatter.buildDocId("refrains", estribillo.numero, estribillo.numberSuffix)
+            }
             EstribilloListCard(
                 estribillo = estribillo,
-                onClick = { onOpenEstribillo(estribillo.numero) }
+                onClick = { onOpenEstribillo(estDocId) }
             )
         }
 
@@ -92,6 +101,7 @@ fun EstribillosContent(
                         .padding(top = 6.dp),
                     shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Text(
@@ -127,7 +137,7 @@ private fun EstribilloListCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
-            .testTag("estribillo_card_${estribillo.numero}"),
+            .testTag("estribillo_card_${estribillo.displayNumber}"),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -140,13 +150,13 @@ private fun EstribilloListCard(
         ) {
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer
+                color = MaterialTheme.colorScheme.primaryContainer
             ) {
                 Text(
-                    text = estribillo.numero.toString(),
+                    text = estribillo.displayNumber,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
@@ -179,6 +189,16 @@ private fun EstribilloListCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+            }
+
+            if (estribillo.audioUrl.isNotBlank()) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = Icons.Outlined.Headphones,
+                    contentDescription = "Audio disponible",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
     }
