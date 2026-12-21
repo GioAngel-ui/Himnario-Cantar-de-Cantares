@@ -6,31 +6,31 @@
   <title>Política de Privacidad — Himnario EBP</title>
   <style>
     :root {
-      --bg: #FAF6ED;
-      --surface: #F3ECE0;
-      --primary: #7B2828;
-      --gold: #8B691E;
-      --text: #1D1915;
-      --muted: #5D5347;
-      --border: #E0D6C3;
+      --bg: #F6F4EF;
+      --surface: #EFECE4;
+      --primary: #1B3B6F;
+      --gold: #9A7424;
+      --text: #1A1D24;
+      --muted: #555D6E;
+      --border: #DDD7C9;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px 16px 48px;
+      padding: 24px 16px 52px;
       font-family: Georgia, "Times New Roman", serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.65;
+      line-height: 1.68;
     }
     main {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
       background: #FFFFFF;
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px 24px;
-      box-shadow: 0 4px 18px rgba(29, 25, 21, 0.05);
+      border-radius: 18px;
+      padding: 34px 26px;
+      box-shadow: 0 6px 24px rgba(20, 29, 46, 0.06);
     }
     header {
       border-bottom: 2px solid var(--border);
@@ -61,7 +61,7 @@
     h2 {
       color: var(--primary);
       font-size: 19px;
-      margin-top: 26px;
+      margin-top: 28px;
       margin-bottom: 8px;
     }
     p, li {
@@ -70,16 +70,34 @@
     }
     ul {
       padding-left: 20px;
+      margin-bottom: 14px;
     }
+    li { margin-bottom: 6px; }
     .highlight-box {
       background: var(--surface);
       border-left: 4px solid var(--primary);
-      padding: 14px 16px;
-      border-radius: 8px;
-      margin: 18px 0;
+      padding: 15px 18px;
+      border-radius: 10px;
+      margin: 18px 0 22px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: #E8EEF8;
+      border: 1px solid #C8D6EE;
+      border-radius: 999px;
+      padding: 4px 10px;
     }
     footer {
-      margin-top: 32px;
+      margin-top: 34px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
       font-family: system-ui, -apple-system, sans-serif;
@@ -94,52 +112,77 @@
     <header>
       <p class="eyebrow">Iglesia del Dios Vivo Columna y Apoyo de la Verdad "El Buen Pastor"</p>
       <h1>Política de Privacidad — Himnario EBP</h1>
-      <p class="updated">Última actualización: 7 de diciembre de 2026</p>
+      <p class="updated">Última actualización: 21 de diciembre de 2026 · Versión 1.2.0</p>
+      <div class="badge-row">
+        <span class="badge">Sin fines de lucro</span>
+        <span class="badge">Sin anuncios</span>
+        <span class="badge">Sin rastreo ni venta de datos</span>
+        <span class="badge">Uso congregacional sin cuenta</span>
+      </div>
     </header>
 
     <div class="highlight-box">
-      <strong>Resumen claro:</strong> Himnario EBP funciona 100 % sin conexión a internet. No recopila, almacena en servidores externos, vende ni comparte ningún dato personal de los usuarios.
+      <strong>Resumen claro:</strong> Himnario EBP es una aplicación devocional gratuita y sin anuncios. Para el uso habitual de la congregación <strong>no requiere crear cuenta ni recopila datos personales</strong>. Tus favoritos, listas personalizadas, historial y preferencias se guardan únicamente en tu propio dispositivo.
     </div>
 
     <h2>1. Información que recopilamos</h2>
     <p>
-      <strong>Ninguna.</strong> La aplicación Himnario EBP no solicita registro, no requiere cuenta de usuario, no accede a tu ubicación, cámara, micrófono ni contactos, y no incluye publicidad ni herramientas de análisis o rastreo de terceros.
+      Para los usuarios generales de la aplicación: <strong>ninguna información personal</strong>. No solicitamos registro, nombre, teléfono, ubicación, cámara, micrófono ni contactos, y no utilizamos redes publicitarias ni herramientas de seguimiento comercial.
+    </p>
+    <p>
+      <strong>Acceso exclusivo de administradores (opcional):</strong> La aplicación incluye una sección interna restringida únicamente a editores autorizados de la iglesia para mantener actualizado el catálogo de cantos, temas visuales y avisos congregacionales. Solo en ese acceso opcional se utiliza <em>Inicio de sesión con Google (Firebase Authentication)</em> para verificar el correo electrónico autorizado. Ningún usuario regular necesita ni debe iniciar sesión.
     </p>
 
     <h2>2. Almacenamiento local en tu dispositivo</h2>
     <p>
-      Para brindarte una mejor experiencia durante los cultos y lecturas personales, la aplicación guarda únicamente en la memoria interna de tu propio teléfono:
+      Para brindarte una lectura fluida incluso sin conexión durante los cultos, la aplicación guarda localmente en la memoria interna de tu teléfono:
     </p>
     <ul>
-      <li>Tu lista de cantos marcados como favoritos.</li>
-      <li>El historial reciente de cantos consultados.</li>
-      <li>Tus preferencias de lectura (tamaño de letra y tema claro u oscuro).</li>
+      <li>El repertorio sincronizado de himnos, estribillos oficiales y estribillos.</li>
+      <li>Tus cantos marcados como favoritos y tus listas personalizadas.</li>
+      <li>Tu historial reciente de cantos abiertos.</li>
+      <li>Tus preferencias de lectura (tamaño de letra, alineación del texto, tema claro u oscuro, paleta visual, pantalla encendida y pantalla completa).</li>
+      <li>Los audios de cantos que decidas descargar voluntariamente para reproducir sin internet.</li>
     </ul>
     <p>
-      Esta información nunca sale de tu dispositivo y se elimina automáticamente si desinstalas la aplicación o borras sus datos desde los ajustes de Android.
+      Esta información personal de lectura permanece exclusivamente en tu dispositivo y se elimina al desinstalar la aplicación o borrar sus datos desde los ajustes de Android.
     </p>
 
-    <h2>3. Permisos de la aplicación</h2>
+    <h2>3. Conexión a internet y servicios de terceros</h2>
     <p>
-      Himnario EBP no solicita permisos especiales ni acceso a internet. Cuando utilizas la función opcional de compartir un canto o estribillo (por ejemplo, hacia WhatsApp), el envío se realiza únicamente a través de las opciones estándar del sistema Android elegidas por ti.
+      La aplicación utiliza conexión segura cifrada mediante <strong>HTTPS/TLS</strong> únicamente para las siguientes funciones técnicas:
+    </p>
+    <ul>
+      <li><strong>Google Firebase (Cloud Firestore, App Check y Authentication):</strong> sincronización de actualizaciones del repertorio de cantos, temas institucionales y avisos vigentes de la iglesia, protección contra tráfico abusivo y autenticación exclusiva de administradores.</li>
+      <li><strong>Cloudflare R2:</strong> entrega segura de archivos de audio (melodías de cantos) y recursos multimedia de avisos congregacionales cuando decides reproducirlos o descargarlos.</li>
+    </ul>
+    <p>
+      No vendemos, alquilamos ni compartimos información con anunciantes ni terceros ajenos a la operación técnica descrita.
     </p>
 
-    <h2>4. Importación local de archivos</h2>
+    <h2>4. Permisos del dispositivo</h2>
     <p>
-      Si decides importar un archivo de respaldo en formato JSON desde tu dispositivo, la aplicación utiliza el selector de archivos seguro del sistema Android, accediendo exclusivamente al archivo que selecciones manualmente en ese momento.
+      Himnario EBP solicita únicamente permisos estándar de red (<code>INTERNET</code> y <code>ACCESS_NETWORK_STATE</code>) para sincronizar actualizaciones del himnario y reproducir audios. No solicita permisos de ubicación, cámara, micrófono, contactos ni acceso amplio al almacenamiento.
     </p>
+    <ul>
+      <li><strong>Compartir y guardar imágenes:</strong> al compartir un canto (por ejemplo, hacia WhatsApp) o descargar una tarjeta de imagen a tu galería, la aplicación utiliza las APIs seguras y modernas del sistema Android sin requerir permisos invasivos de almacenamiento.</li>
+      <li><strong>Selección de archivos multimedia (administradores):</strong> emplea exclusivamente el selector seguro del sistema Android (Photo Picker / SAF), accediendo solo al archivo elegido en ese instante.</li>
+    </ul>
 
     <h2>5. Privacidad de menores</h2>
     <p>
-      Al no recopilar datos personales ni requerir conexión a internet, la aplicación es completamente segura para personas de todas las edades.
+      Al ser una aplicación de consulta congregacional sin anuncios, sin chats ni recopilación de datos personales de los usuarios, su uso es seguro para personas de todas las edades.
     </p>
 
-    <h2>6. Créditos y contacto</h2>
+    <h2>6. Eliminación de datos y contacto</h2>
     <p>
-      Aplicación desarrollada y compilada sin fines de lucro por <strong>Hno. Giovanni Angel Iturralde</strong> en Zihuatanejo, Gro., con base en la compilación digital original del repertorio en PDF realizada por el <strong>Hno. Juan Alberto Esparza Flores</strong>.
+      Los usuarios pueden eliminar todos sus datos locales en cualquier momento desde los ajustes de Android o desinstalando la app. Los administradores autorizados pueden solicitar la revocación de su acceso o eliminación de su registro administrativo escribiendo al correo de contacto indicado abajo.
     </p>
     <p>
-      Si tienes preguntas o comentarios sobre esta política de privacidad, puedes escribir a:<br />
+      Aplicación desarrollada y mantenida sin fines de lucro por <strong>Hno. Giovanni Angel Iturralde</strong> en Zihuatanejo, Gro., con base en la compilación digital original del repertorio en PDF realizada por el <strong>Hno. Juan Alberto Esparza Flores</strong>, y con mención especial al canal <em>"Himnario El Buen Pastor Cantado"</em> por facilitar las melodías para la edificación de la iglesia.
+    </p>
+    <p>
+      Si tienes preguntas o solicitudes relacionadas con esta política de privacidad, escribe a:<br />
       <a href="mailto:giovanniangeliturralde@gmail.com">giovanniangeliturralde@gmail.com</a>
     </p>
 
