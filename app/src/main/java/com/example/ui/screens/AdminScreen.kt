@@ -201,6 +201,16 @@ fun AdminScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        if (currentUser == null) {
+            val recovered = AdminAuthHelper.recoverPendingWebSignIn()
+            if (recovered != null) {
+                currentUser = recovered
+                authCheckTrigger++
+            }
+        }
+    }
+
     LaunchedEffect(currentUser?.uid, authCheckTrigger) {
         val user = currentUser
         if (user == null) {
@@ -538,6 +548,36 @@ fun AdminScreen(
                         } else {
                             Text(stringResource(R.string.admin_sign_in_google))
                         }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                isSigningIn = true
+                                authError = null
+                                val res = AdminAuthHelper.signInWithGoogleWeb(context)
+                                isSigningIn = false
+                                when (res) {
+                                    is AdminSignInResult.Success -> {
+                                        currentUser = res.user
+                                        authCheckTrigger++
+                                    }
+                                    is AdminSignInResult.Cancelled -> {
+                                        authError = "Se canceló el inicio de sesión con Google."
+                                    }
+                                    is AdminSignInResult.Error -> {
+                                        authError = res.message
+                                    }
+                                }
+                            }
+                        },
+                        enabled = !isSigningIn,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("admin_google_web_sign_in_button")
+                    ) {
+                        Text(stringResource(R.string.admin_sign_in_google_web))
                     }
                     if (currentUser != null) {
                         Spacer(modifier = Modifier.height(8.dp))

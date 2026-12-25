@@ -17,6 +17,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.OAuthProvider
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -63,38 +64,29 @@ object AdminAuthHelper {
                     ?: return AdminSignInResult.Error("No se pudo obtener la sesión de Firebase.")
                 AdminSignInResult.Success(user)
             } else {
-                AdminSignInResult.Error("Tipo de credencial de Google no compatible.")
+                signInWithGoogleWeb(activity)
             }
         } catch (e: GetCredentialCancellationException) {
             val detail = e.errorMessage?.toString().orEmpty().ifBlank { e.message.orEmpty() }
-            Log.w(TAG, "Google Sign-In cancelled or dismissed: $detail", e)
-            val looksLikeConfigError = detail.contains("developer", ignoreCase = true) ||
+            Log.w(TAG, "Google Sign-In cancelled or rejected by Play Services: $detail", e)
+            val looksLikePlayServicesOrConfigError = detail.contains("developer", ignoreCase = true) ||
                 detail.contains("reauth", ignoreCase = true) ||
                 detail.contains("[16]", ignoreCase = true) ||
                 detail.contains("[10]", ignoreCase = true) ||
-                detail.contains("configuration", ignoreCase = true)
-            if (looksLikeConfigError) {
-                AdminSignInResult.Error(
-                    "Google rechazó la firma de esta app ($detail). Registra la huella SHA-1 y SHA-256 de tu keystore de Android Studio / Play Console en Firebase Console."
-                )
+                detail.contains("configuration", ignoreCase = true) ||
+                detail.contains("unreachable", ignoreCase = true)
+            if (looksLikePlayServicesOrConfigError) {
+                // Respaldo automático con Google OAuth seguro de Firebase vía Chrome Custom Tabs
+                signInWithGoogleWeb(activity)
             } else {
                 AdminSignInResult.Cancelled(detail.ifBlank { null })
             }
         } catch (e: NoCredentialException) {
-            Log.w(TAG, "No Google credentials available: ${e.errorMessage}", e)
-            AdminSignInResult.Error(
-                "No se encontraron credenciales de Google disponibles. Verifica tu cuenta Google en el dispositivo y que la huella SHA-1 de esta compilación esté registrada en Firebase."
-            )
+            Log.w(TAG, "No CredentialManager Google credentials available, falling back to Firebase web OAuth", e)
+            signInWithGoogleWeb(activity)
         } catch (e: GetCredentialException) {
-            val detail = e.errorMessage?.toString().orEmpty().ifBlank { e.localizedMessage.orEmpty() }
-            Log.e(TAG, "Google Sign-In GetCredentialException (${e.type}): $detail", e)
-            AdminSignInResult.Error(
-                buildString {
-                    append("No se pudo iniciar sesión con Google")
-                    if (detail.isNotBlank()) append(" ($detail)")
-                    append(". Si compilaste en Android Studio, registra tu huella SHA-1 y SHA-256 en Firebase Console.")
-                }
-            )
+            Log.w(TAG, "GetCredentialException (${e.type}), falling back to Firebase web OAuth", e)
+            signInWithGoogleWeb(activity)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -102,6 +94,53 @@ object AdminAuthHelper {
             AdminSignInResult.Error(
                 e.localizedMessage ?: "No se pudo completar el inicio de sesión con Google."
             )
+        }
+    }
+
+    /**
+     * Inicio de sesión oficial de Firebase Auth con Google mediante navegador seguro (Chrome Custom Tabs).
+     * Funciona sin depender del caché de Google Play Services ni del error [16] Account reauth failed.
+     */
+    suspend fun signInWithGoogleWeb(context: Context): AdminSignInResult {
+        val activity = context.findActivity()
+            ?: return AdminSignInResult.Error("No se encontró una actividad activa para iniciar sesión.")
+
+        return try {
+            val pending = Firebase.auth.pendingAuthResult
+            val authResult = if (pending != null) {
+                pending.await()
+            } else {
+                val provider = OAuthProvider.newBuilder("google.com")
+                    .addCustomParameter("prompt", "select_account")
+                    .build()
+                Firebase.auth.startActivityForSignInWithProvider(activity, provider).await()
+            }
+            val user = authResult.user
+                ?: return AdminSignInResult.Error("No se pudo obtener la sesión de Firebase.")
+            AdminSignInResult.Success(user)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val detail = e.localizedMessage.orEmpty()
+            Log.w(TAG, "Firebase web Google Sign-In failed: $detail", e)
+            if (detail.contains("canceled", ignoreCase = true) ||
+                detail.contains("cancelled", ignoreCase = true) ||
+                detail.contains("cancel", ignoreCase = true)
+            ) {
+                AdminSignInResult.Cancelled(detail)
+            } else {
+                AdminSignInResult.Error(
+                    detail.ifBlank { "No se pudo completar el inicio de sesión con Google." }
+                )
+            }
+        }
+    }
+
+    suspend fun recoverPendingWebSignIn(): FirebaseUser? {
+        return try {
+            Firebase.auth.pendingAuthResult?.await()?.user
+        } catch (_: Exception) {
+            null
         }
     }
 

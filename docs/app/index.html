@@ -3,139 +3,293 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#7B2828" />
+  <meta name="theme-color" content="#0C1E36" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Himnario EBP" />
-  <meta name="description" content="Himnario EBP: 637 cantos, 26 estribillos, principios y directorio de obispados 100 % sin internet." />
+  <meta name="description" content="Himnario EBP: Himnos, Estribillos, Coritos, audios en vivo, avisos congregacionales y lectura sin internet para móvil y escritorio." />
   <title>Himnario EBP</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Top App Bar -->
-    <header id="main-header" class="top-header">
-      <div class="header-inner">
-        <div class="brand-row">
-          <div class="brand-left">
-            <img src="./assets/logo_ebp.png" alt="Escudo Himnario EBP" class="brand-logo" />
-            <div>
-              <h1 class="brand-title">Himnario EBP</h1>
-              <p id="brand-subtitle" class="brand-subtitle">Cargando repertorio…</p>
+    <!-- Desktop Left Navigation Rail / Sidebar -->
+    <aside class="desktop-sidebar" aria-label="Navegación principal">
+      <div class="sidebar-brand">
+        <img src="./assets/logo_ebp.png" alt="Escudo Himnario EBP" class="brand-logo" />
+        <div class="sidebar-brand-text">
+          <h1 class="brand-title">Himnario EBP</h1>
+          <p id="desktop-sync-subtitle" class="brand-subtitle">Cantar de Cantares</p>
+        </div>
+      </div>
+
+      <div class="sidebar-sync-row">
+        <span id="sidebar-sync-badge" class="sync-pill">Preparando…</span>
+        <button id="btn-desktop-sync" class="icon-btn sm" type="button" title="Sincronizar con Firebase" aria-label="Sincronizar catálogo">↻</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Secciones del himnario">
+        <button class="side-nav-item active" data-nav="inicio" type="button">
+          <span class="nav-ico" aria-hidden="true">⌂</span>
+          <span class="nav-label">Inicio</span>
+        </button>
+        <button class="side-nav-item" data-nav="hymns" type="button">
+          <span class="nav-ico" aria-hidden="true">📖</span>
+          <span class="nav-label">Himnos</span>
+          <span id="nav-count-hymns" class="nav-count">0</span>
+        </button>
+        <button class="side-nav-item" data-nav="choruses" type="button">
+          <span class="nav-ico" aria-hidden="true">♪</span>
+          <span class="nav-label">Estribillos</span>
+          <span id="nav-count-choruses" class="nav-count">0</span>
+        </button>
+        <button class="side-nav-item" data-nav="refrains" type="button">
+          <span class="nav-ico" aria-hidden="true">✦</span>
+          <span class="nav-label">Estribillos Oficiales</span>
+          <span id="nav-count-refrains" class="nav-count">0</span>
+        </button>
+
+        <div class="sidebar-divider"></div>
+
+        <button class="side-nav-item" data-nav="favoritos" type="button">
+          <span class="nav-ico" aria-hidden="true">★</span>
+          <span class="nav-label">Favoritos</span>
+          <span id="nav-count-favs" class="nav-count hidden">0</span>
+        </button>
+        <button class="side-nav-item" data-nav="historial" type="button">
+          <span class="nav-ico" aria-hidden="true">↺</span>
+          <span class="nav-label">Recientes</span>
+        </button>
+        <button class="side-nav-item" data-nav="principios" type="button">
+          <span class="nav-ico" aria-hidden="true">⛪</span>
+          <span class="nav-label">Principios EBP</span>
+        </button>
+        <button class="side-nav-item" data-nav="portada" type="button">
+          <span class="nav-ico" aria-hidden="true">ℹ</span>
+          <span class="nav-label">Portada y Créditos</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-desktop-install" class="sidebar-action-btn primary hidden" type="button">
+          📲 Instalar app en este equipo
+        </button>
+        <button id="btn-desktop-theme" class="sidebar-action-btn" type="button">
+          🎨 Apariencia y lectura
+        </button>
+        <p class="shortcuts-hint">
+          <kbd>/</kbd> Buscar · <kbd>←</kbd><kbd>→</kbd> Cantos · <kbd>F</kbd> Presentación
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace (Header + Split Panes) -->
+    <div class="workspace-main">
+      <!-- Top Bar (Mobile Brand + Global Search + Mobile Tabs) -->
+      <header id="main-header" class="top-header">
+        <div class="header-inner">
+          <div class="brand-row mobile-only-flex">
+            <div class="brand-left" id="brand-home-trigger">
+              <img src="./assets/logo_ebp.png" alt="Escudo Himnario EBP" class="brand-logo" />
+              <div>
+                <h1 class="brand-title">Himnario EBP</h1>
+                <p id="brand-subtitle" class="brand-subtitle">Cantar de Cantares</p>
+              </div>
+            </div>
+            <div class="header-actions">
+              <button id="btn-install" class="icon-pill hidden" type="button" aria-label="Instalar aplicación">
+                📲 Instalar
+              </button>
+              <button id="btn-mobile-sync" class="icon-btn" type="button" aria-label="Sincronizar catálogo" title="Sincronizar catálogo">↻</button>
+              <button id="btn-theme" class="icon-btn" type="button" aria-label="Personalizar tema y colores" title="Personalizar">🎨</button>
+              <button id="btn-portada" class="icon-btn" type="button" aria-label="Portada y créditos" title="Portada y Créditos">ℹ</button>
             </div>
           </div>
-          <div class="header-actions">
-            <button id="btn-install" class="icon-pill hidden" type="button" aria-label="Instalar aplicación">
-              📲 Instalar
-            </button>
-            <button id="btn-theme" class="icon-btn" type="button" aria-label="Personalizar tema y colores" title="Personalizar apariencia">
-              🎨
-            </button>
-            <button id="btn-portada" class="icon-btn" type="button" aria-label="Portada y créditos" title="Portada y Créditos">
-              ℹ️
-            </button>
+
+          <!-- Unified Search Bar -->
+          <div id="search-wrap" class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              id="search-input"
+              type="search"
+              inputmode="search"
+              autocomplete="off"
+              placeholder="Buscar por número, título o frase (ej: 315-A, cordero)…"
+              aria-label="Buscar canto por número, título o letra"
+            />
+            <span class="search-kbd desktop-only">/</span>
+            <button id="btn-clear-search" class="clear-btn hidden" type="button" aria-label="Limpiar búsqueda">✕</button>
           </div>
-        </div>
 
-        <!-- Search Bar -->
-        <div id="search-wrap" class="search-wrap">
-          <span class="search-icon" aria-hidden="true">🔍</span>
-          <input
-            id="search-input"
-            type="search"
-            inputmode="search"
-            autocomplete="off"
-            placeholder="Número, título o frase (ej: 485, cordero)…"
-            aria-label="Buscar canto por número, título o letra"
-          />
-          <button id="btn-clear-search" class="clear-btn hidden" type="button" aria-label="Limpiar búsqueda">✕</button>
-        </div>
-
-        <!-- Navigation Tabs -->
-        <nav class="tabs-bar" aria-label="Secciones del himnario">
-          <button class="tab-pill active" data-tab="todos" type="button">Todos</button>
-          <button class="tab-pill" data-tab="estribillos" type="button">Estribillos (26)</button>
-          <button class="tab-pill" data-tab="favoritos" type="button">Favoritos <span id="fav-badge" class="badge hidden">0</span></button>
-          <button class="tab-pill" data-tab="historial" type="button">Historial</button>
-          <button class="tab-pill" data-tab="principios" type="button">Principios EBP</button>
-        </nav>
-      </div>
-    </header>
-
-    <!-- Offline status & suggestion bar -->
-    <div id="status-banner" class="status-banner hidden" role="status"></div>
-
-    <!-- Main Scrollable Content -->
-    <main id="main-content" class="main-content">
-      <div id="loading-state" class="empty-state">
-        <div class="spinner" aria-hidden="true"></div>
-        <p>Cargando los 637 cantos y 26 estribillos…</p>
-      </div>
-      <div id="content-area" class="content-area"></div>
-    </main>
-
-    <!-- Distraction-free Reader Overlay -->
-    <section id="reader-view" class="reader-view hidden" aria-live="polite">
-      <header id="reader-topbar" class="reader-topbar">
-        <button id="btn-reader-back" class="icon-btn" type="button" aria-label="Volver a la lista">←</button>
-        <div class="reader-top-title">
-          <span id="reader-kicker" class="reader-kicker">CANTO</span>
-          <h2 id="reader-header-title" class="reader-header-title">Título</h2>
-        </div>
-        <div class="reader-top-actions">
-          <button id="btn-reader-fav" class="icon-btn" type="button" aria-label="Marcar favorito">☆</button>
-          <button id="btn-reader-theme" class="icon-btn" type="button" aria-label="Personalizar tema y colores">🎨</button>
-          <button id="btn-reader-share" class="icon-btn" type="button" aria-label="Compartir canto">📤</button>
+          <!-- Mobile Scrollable Tabs -->
+          <nav class="tabs-bar mobile-only-flex" aria-label="Secciones del himnario">
+            <button class="tab-pill active" data-nav="inicio" type="button">Inicio</button>
+            <button class="tab-pill" data-nav="hymns" type="button">Himnos</button>
+            <button class="tab-pill" data-nav="choruses" type="button">Estribillos</button>
+            <button class="tab-pill" data-nav="refrains" type="button">Oficiales</button>
+            <button class="tab-pill" data-nav="favoritos" type="button">Favoritos <span id="fav-badge" class="badge hidden">0</span></button>
+            <button class="tab-pill" data-nav="historial" type="button">Recientes</button>
+            <button class="tab-pill" data-nav="principios" type="button">Principios</button>
+          </nav>
         </div>
       </header>
 
-      <article id="reader-body" class="reader-body" title="Toca la letra para ocultar o mostrar los controles">
-        <div class="reader-article-inner">
-          <p id="reader-number-badge" class="reader-number-badge"></p>
-          <h2 id="reader-title" class="reader-title"></h2>
-          <p id="reader-subtitle" class="reader-subtitle hidden"></p>
-          <div id="reader-stanzas" class="reader-stanzas"></div>
-          <div class="reader-nav-row">
-            <button id="btn-prev-item" class="nav-step-btn" type="button">← Anterior</button>
-            <button id="btn-next-item" class="nav-step-btn" type="button">Siguiente →</button>
+      <!-- Status / Search Suggestion Banner -->
+      <div id="status-banner" class="status-banner hidden" role="status"></div>
+
+      <!-- Responsive Split Body: List/Home Pane + Desktop Live Reader Pane -->
+      <div id="split-body" class="split-body">
+        <main id="catalog-pane" class="catalog-pane">
+          <!-- Reverent Initial Splash (Salmos 100:1) -->
+          <div id="loading-state" class="welcome-splash">
+            <img src="./assets/logo_ebp.png" alt="Himnario EBP" class="splash-emblem" />
+            <p class="splash-verse">“Cantad alegres a Dios, habitantes de toda la tierra.”</p>
+            <p class="splash-ref">Salmos 100:1</p>
+            <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+          </div>
+
+          <div id="content-area" class="content-area"></div>
+        </main>
+
+        <!-- Reader Pane (Docked side-by-side on Desktop; full-screen overlay on Mobile) -->
+        <section id="reader-view" class="reader-view desktop-empty" aria-live="polite">
+          <!-- Desktop Empty State (when no hymn is opened yet) -->
+          <div id="reader-empty-state" class="reader-empty-state">
+            <img src="./assets/logo_ebp.png" alt="Escudo Himnario EBP" class="empty-emblem" />
+            <p class="empty-verse">“Cantad alegres a Dios, habitantes de toda la tierra.”</p>
+            <p class="empty-ref">Salmos 100:1</p>
+            <p class="empty-hint">Selecciona cualquier himno, estribillo o corito de la lista para leerlo o escuchar su melodía aquí.</p>
+          </div>
+
+          <!-- Active Reader Content -->
+          <div id="reader-active-shell" class="reader-active-shell hidden">
+            <header id="reader-topbar" class="reader-topbar">
+              <button id="btn-reader-back" class="icon-btn" type="button" aria-label="Volver a la lista">←</button>
+              <div class="reader-top-title">
+                <span id="reader-kicker" class="reader-kicker">HIMNO</span>
+                <h2 id="reader-header-title" class="reader-header-title">Título</h2>
+              </div>
+              <div class="reader-top-actions">
+                <button id="btn-reader-fav" class="icon-btn" type="button" aria-label="Marcar favorito" title="Favorito">☆</button>
+                <button id="btn-reader-present" class="icon-btn desktop-only-inline" type="button" aria-label="Modo presentación" title="Modo presentación (F)">⛶</button>
+                <button id="btn-reader-theme" class="icon-btn" type="button" aria-label="Personalizar lectura" title="Personalizar">🎨</button>
+                <button id="btn-reader-share" class="icon-btn" type="button" aria-label="Compartir canto" title="Compartir">📤</button>
+              </div>
+            </header>
+
+            <!-- Compact Reading Controls Bar (Font Size + Alignment + Wake Lock) -->
+            <div id="reading-controls-bar" class="reading-controls-bar">
+              <div class="rc-group" aria-label="Tamaño de letra">
+                <button id="btn-font-dec" class="rc-btn" type="button" aria-label="Reducir tamaño de letra">A−</button>
+                <span id="font-size-value" class="rc-val">20</span>
+                <button id="btn-font-inc" class="rc-btn" type="button" aria-label="Aumentar tamaño de letra">A+</button>
+              </div>
+              <div class="rc-group" role="group" aria-label="Alineación del texto">
+                <button class="rc-btn align-btn" data-align="left" type="button" title="Alinear a la izquierda" aria-label="Alinear a la izquierda">⫷</button>
+                <button class="rc-btn align-btn" data-align="center" type="button" title="Centrar texto" aria-label="Centrar texto">☰</button>
+                <button class="rc-btn align-btn" data-align="right" type="button" title="Alinear a la derecha" aria-label="Alinear a la derecha">⫸</button>
+              </div>
+              <button id="btn-wake-lock" class="rc-pill" type="button" title="Mantener pantalla encendida">
+                <span aria-hidden="true">☀</span> <span class="rc-pill-text">Activa</span>
+              </button>
+            </div>
+
+            <!-- Integrated Song Audio Card (visible when song has audioUrl) -->
+            <div id="reader-audio-card" class="reader-audio-card hidden">
+              <button id="btn-song-play" class="audio-play-fab" type="button" aria-label="Reproducir o pausar audio">▶</button>
+              <div class="audio-track-main">
+                <div class="audio-track-top">
+                  <span id="song-audio-status" class="audio-status-label">Melodía disponible</span>
+                  <span id="song-audio-time" class="audio-time-label">0:00 / 0:00</span>
+                </div>
+                <input id="song-audio-seek" class="audio-seek" type="range" min="0" max="100" value="0" aria-label="Progreso del audio" />
+              </div>
+              <div class="audio-track-actions">
+                <button id="btn-song-repeat" class="icon-btn sm" type="button" title="Repetir" aria-label="Modo de repetición">🔁</button>
+                <button id="btn-song-cache" class="icon-btn sm" type="button" title="Guardar audio sin internet" aria-label="Guardar audio sin conexión">⬇</button>
+              </div>
+            </div>
+            <p id="reader-audio-error" class="audio-error-inline hidden"></p>
+
+            <!-- Lyrics Body -->
+            <article id="reader-body" class="reader-body" title="En móvil, toca la letra para ocultar o mostrar los controles">
+              <div id="reader-article-inner" class="reader-article-inner">
+                <p id="reader-number-badge" class="reader-number-badge"></p>
+                <h2 id="reader-title" class="reader-title"></h2>
+                <p id="reader-subtitle" class="reader-subtitle hidden"></p>
+                <div id="reader-stanzas" class="reader-stanzas"></div>
+                <div class="reader-nav-row">
+                  <button id="btn-prev-item" class="nav-step-btn" type="button">← Anterior</button>
+                  <button id="btn-next-item" class="nav-step-btn" type="button">Siguiente →</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- Persistent Bottom Mini-Player -->
+      <div id="mini-player" class="mini-player hidden" role="region" aria-label="Reproductor de audio">
+        <div class="mini-progress-track">
+          <div id="mini-progress-fill" class="mini-progress-fill"></div>
+        </div>
+        <div class="mini-player-inner">
+          <button id="btn-mini-open" class="mini-info-btn" type="button">
+            <span class="mini-note-badge" aria-hidden="true">♪</span>
+            <span class="mini-text">
+              <strong id="mini-title" class="mini-title">Canto</strong>
+              <span id="mini-subtitle" class="mini-subtitle">Reproduciendo…</span>
+            </span>
+          </button>
+          <div class="mini-controls">
+            <button id="btn-mini-prev" class="icon-btn sm" type="button" aria-label="Audio anterior">⏮</button>
+            <button id="btn-mini-play" class="audio-play-fab sm" type="button" aria-label="Reproducir o pausar">▶</button>
+            <button id="btn-mini-next" class="icon-btn sm" type="button" aria-label="Siguiente audio">⏭</button>
+            <button id="btn-mini-repeat" class="icon-btn sm desktop-only-inline" type="button" aria-label="Repetir">🔁</button>
+            <button id="btn-mini-shuffle" class="icon-btn sm desktop-only-inline" type="button" aria-label="Aleatorio">🔀</button>
+            <button id="btn-mini-close" class="icon-btn sm" type="button" aria-label="Cerrar reproductor">✕</button>
           </div>
         </div>
-      </article>
+      </div>
+    </div>
 
-      <footer id="reader-bottombar" class="reader-bottombar">
-        <span class="font-label">Letra</span>
-        <div class="font-controls">
-          <button id="btn-font-dec" class="font-btn" type="button" aria-label="Reducir tamaño de letra">A−</button>
-          <span id="font-size-value" class="font-size-value">19</span>
-          <button id="btn-font-inc" class="font-btn" type="button" aria-label="Aumentar tamaño de letra">A+</button>
+    <!-- Story / Avisos Fullscreen Viewer -->
+    <div id="story-modal" class="story-modal hidden" role="dialog" aria-modal="true" aria-label="Aviso de la iglesia">
+      <div class="story-stage" id="story-stage">
+        <div id="story-progress-bars" class="story-progress-bars"></div>
+        <div class="story-top-row">
+          <div class="story-author">
+            <img src="./assets/logo_ebp.png" alt="Iglesia El Buen Pastor" class="story-avatar" />
+            <div>
+              <strong id="story-viewer-title">Avisos EBP</strong>
+              <span id="story-viewer-time">Iglesia El Buen Pastor</span>
+            </div>
+          </div>
+          <button id="btn-close-story" class="story-close-btn" type="button" aria-label="Cerrar historia">✕</button>
         </div>
-        <button id="btn-whatsapp" class="whatsapp-btn" type="button">Compartir</button>
-      </footer>
-    </section>
 
-    <!-- Portada & Créditos Overlay -->
-    <section id="portada-view" class="modal-view hidden" aria-label="Portada y Créditos">
-      <header class="reader-topbar">
-        <button id="btn-portada-back" class="icon-btn" type="button" aria-label="Cerrar portada">←</button>
-        <div class="reader-top-title">
-          <span class="reader-kicker">INFORMACIÓN</span>
-          <h2 class="reader-header-title">Portada y Créditos</h2>
-        </div>
-        <span id="offline-pill" class="offline-pill">Preparando offline…</span>
-      </header>
-      <div id="portada-content" class="modal-scroll"></div>
-    </section>
+        <div id="story-media-wrap" class="story-media-wrap"></div>
 
-    <!-- Share Composer Sheet (Imagen personalizada / Texto) -->
+        <button id="btn-story-prev" class="story-nav-zone left" type="button" aria-label="Historia anterior"></button>
+        <button id="btn-story-next" class="story-nav-zone right" type="button" aria-label="Siguiente historia"></button>
+
+        <div id="story-footer" class="story-footer hidden"></div>
+      </div>
+    </div>
+
+    <!-- Share Composer Sheet (Imagen PNG / Texto) -->
     <div id="share-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Compartir canto">
       <div class="sheet-panel">
         <div class="sheet-handle"></div>
         <div class="sheet-header">
           <h3 id="share-sheet-title" class="sheet-title">Compartir</h3>
-          <button id="btn-close-share" class="icon-btn" type="button" aria-label="Cerrar">✕</button>
+          <button id="btn-close-share" class="icon-btn sm" type="button" aria-label="Cerrar">✕</button>
         </div>
 
         <div class="segmented-row">
@@ -143,12 +297,12 @@
           <button id="share-mode-text" class="seg-btn" type="button">📝 Como texto</button>
         </div>
 
-        <div id="share-image-pane" style="display:flex; flex-direction:column; gap:10px;">
+        <div id="share-image-pane" class="sheet-stack">
           <p class="sheet-label">Fondo (imagen o color):</p>
           <div id="share-bg-list" class="swatches-row"></div>
 
           <div id="share-stanza-wrap" class="hidden">
-            <p class="sheet-label" style="margin-bottom:6px;">Estrofas a incluir:</p>
+            <p class="sheet-label">Estrofas a incluir:</p>
             <div id="share-stanza-list" class="jump-chips"></div>
           </div>
 
@@ -162,10 +316,10 @@
           </div>
         </div>
 
-        <div id="share-text-pane" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div id="share-text-pane" class="sheet-stack hidden">
           <div id="share-text-preview" class="text-preview-box"></div>
           <div class="actions-row">
-            <button id="btn-send-text" class="btn-secondary" type="button">📤 Otras apps</button>
+            <button id="btn-copy-text" class="btn-secondary" type="button">📋 Copiar texto</button>
             <button id="btn-send-wa-text" class="btn-primary" type="button">💬 WhatsApp</button>
           </div>
         </div>
@@ -177,8 +331,8 @@
       <div class="sheet-panel">
         <div class="sheet-handle"></div>
         <div class="sheet-header">
-          <h3 class="sheet-title">Personalizar Apariencia</h3>
-          <button id="btn-close-theme" class="icon-btn" type="button" aria-label="Cerrar">✕</button>
+          <h3 class="sheet-title">Apariencia y Lectura</h3>
+          <button id="btn-close-theme" class="icon-btn sm" type="button" aria-label="Cerrar">✕</button>
         </div>
 
         <p class="sheet-label">Modo de pantalla</p>
@@ -188,24 +342,42 @@
           <button class="seg-btn" data-theme-mode="dark" type="button">🌙 Oscuro</button>
         </div>
 
-        <p class="sheet-label">Tema y color de fondo</p>
+        <p class="sheet-label">Paleta de colores</p>
         <div id="palette-list" class="palette-list"></div>
+
+        <p class="sheet-label">Alineación de la letra</p>
+        <div class="segmented-row">
+          <button class="seg-btn sheet-align-btn" data-align="left" type="button">Izquierda</button>
+          <button class="seg-btn sheet-align-btn" data-align="center" type="button">Centrado</button>
+          <button class="seg-btn sheet-align-btn" data-align="right" type="button">Derecha</button>
+        </div>
 
         <p class="sheet-label">Tamaño de letra</p>
         <div class="sample-box">
           <div class="sheet-header" style="margin-bottom:8px;">
-            <strong id="theme-font-val" style="color:var(--primary);">19 px</strong>
-            <div class="font-controls">
-              <button id="btn-theme-font-dec" class="font-btn" type="button">A−</button>
-              <button id="btn-theme-font-inc" class="font-btn" type="button">A+</button>
+            <strong id="theme-font-val" style="color:var(--primary);">20 px</strong>
+            <div class="rc-group">
+              <button id="btn-theme-font-dec" class="rc-btn" type="button">A−</button>
+              <button id="btn-theme-font-inc" class="rc-btn" type="button">A+</button>
             </div>
           </div>
-          <p id="theme-font-sample" style="margin:0; font-family:Georgia, serif;">“Alabad desde los cielos, en lo alto adorad…”</p>
+          <p id="theme-font-sample" class="sample-verse">“Cantad alegres a Dios, habitantes de toda la tierra.”</p>
+        </div>
+
+        <p class="sheet-label">Caché sin conexión</p>
+        <div class="cache-summary-row">
+          <span id="audio-cache-summary" class="cache-summary-text">0 audios guardados en este dispositivo</span>
+          <button id="btn-force-sync-sheet" class="btn-secondary sm" type="button">↻ Sincronizar</button>
         </div>
       </div>
     </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
+  <script src="./firebase-sync.js"></script>
+  <script src="./audio-player.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

@@ -68,6 +68,7 @@
     <string name="admin_title">Modo Administrador</string>
     <string name="admin_subtitle">Inicia sesión con tu cuenta de Google autorizada para editar himnos, enlaces de audio en Cloudflare R2, estribillos o el tema activo.</string>
     <string name="admin_sign_in_google">Continuar con Google</string>
+    <string name="admin_sign_in_google_web">Acceso con navegador seguro</string>
     <string name="admin_sign_out">Cerrar sesión</string>
     <string name="admin_new_corito">Nuevo estribillo</string>
     <string name="audio_play">Reproducir audio</string>

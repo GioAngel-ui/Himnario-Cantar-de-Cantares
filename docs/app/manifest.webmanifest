@@ -1,14 +1,15 @@
 {
   "name": "Himnario EBP",
   "short_name": "Himnario EBP",
-  "description": "Himnario de la Iglesia del Dios Vivo Columna y Apoyo de la Verdad \"El Buen Pastor\": 637 cantos, 26 estribillos, principios y directorio sin internet.",
+  "description": "Himnario Cantar de Cantares de la Iglesia del Dios Vivo Columna y Apoyo de la Verdad El Buen Pastor: himnos, estribillos, coritos, audios y avisos en vivo, listo para móvil y escritorio sin internet.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "lang": "es-MX",
-  "background_color": "#FAF6ED",
-  "theme_color": "#7B2828",
+  "background_color": "#0C1E36",
+  "theme_color": "#0C1E36",
+  "categories": ["books", "music", "lifestyle"],
   "icons": [
     {
       "src": "./assets/icon-192.png",
@@ -21,6 +22,26 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Himnos",
+      "short_name": "Himnos",
+      "url": "./#seccion/hymns",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Estribillos",
+      "short_name": "Estribillos",
+      "url": "./#seccion/choruses",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Favoritos",
+      "short_name": "Favoritos",
+      "url": "./#seccion/favoritos",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }
